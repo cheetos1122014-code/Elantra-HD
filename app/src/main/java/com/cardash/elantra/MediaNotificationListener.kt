@@ -9,6 +9,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.view.KeyEvent
 
@@ -24,7 +25,6 @@ class MediaNotificationListener : NotificationListenerService() {
 
     companion object {
         var instance: MediaNotificationListener? = null
-        var onTrackChanged: ((TrackInfo) -> Unit)? = null
 
         fun getActiveController(context: Context): MediaController? {
             return try {
@@ -40,7 +40,7 @@ class MediaNotificationListener : NotificationListenerService() {
 
         fun fetchCurrentTrack(context: Context): TrackInfo {
             val ctrl = getActiveController(context)
-                ?: return TrackInfo("Anghami", "Tap ▶ to Play", "Anghami ready", false, null)
+                ?: return TrackInfo("Anghami", "Ready to Play", "Tap ▶ or Anghami icon", false, null)
             val meta = ctrl.metadata
             val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "Playing..."
             val artist = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: ""
@@ -51,7 +51,7 @@ class MediaNotificationListener : NotificationListenerService() {
             return TrackInfo(appLabel, title, artist, playing, art)
         }
 
-        fun togglePlayPause(context: Context) {
+        fun togglePlayPause(context: Context): Boolean {
             val ctrl = getActiveController(context)
             if (ctrl != null) {
                 val state = ctrl.playbackState?.state
@@ -60,33 +60,59 @@ class MediaNotificationListener : NotificationListenerService() {
                 } else {
                     ctrl.transportControls.play()
                 }
-                return
+                return true
             }
-            // Fallback: send hardware media play key, or launch Anghami
+            // Send background media play key without opening Anghami UI
             val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
-            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+            val now = SystemClock.uptimeMillis()
+            audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY, 0))
+            audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY, 0))
             val angPkg = AppHelper.anghamiPackage(context)
             if (angPkg != null) {
-                val i = context.packageManager.getLaunchIntentForPackage(angPkg)
-                i?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                if (i != null) context.startActivity(i)
+                val down = Intent(Intent.ACTION_MEDIA_BUTTON).apply {
+                    setPackage(angPkg)
+                    putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY, 0))
+                }
+                val up = Intent(Intent.ACTION_MEDIA_BUTTON).apply {
+                    setPackage(angPkg)
+                    putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY, 0))
+                }
+                try {
+                    context.sendBroadcast(down)
+                    context.sendBroadcast(up)
+                } catch (_: Exception) {}
             }
+            return false
         }
 
         fun next(context: Context) {
-            getActiveController(context)?.transportControls?.skipToNext()
+            val ctrl = getActiveController(context)
+            if (ctrl != null) {
+                ctrl.transportControls.skipToNext()
+            } else {
+                val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val now = SystemClock.uptimeMillis()
+                audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT, 0))
+                audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_NEXT, 0))
+            }
         }
 
         fun prev(context: Context) {
-            getActiveController(context)?.transportControls?.skipToPrevious()
+            val ctrl = getActiveController(context)
+            if (ctrl != null) {
+                ctrl.transportControls.skipToPrevious()
+            } else {
+                val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val now = SystemClock.uptimeMillis()
+                audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PREVIOUS, 0))
+                audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS, 0))
+            }
         }
     }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
-        onTrackChanged?.invoke(fetchCurrentTrack(this))
     }
 
     override fun onListenerDisconnected() {
