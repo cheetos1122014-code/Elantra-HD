@@ -11,7 +11,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
+import android.widget.ImageButton
 
 class FloatingOverlayService : Service() {
 
@@ -46,7 +46,7 @@ class FloatingOverlayService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = 20
-            y = 120
+            y = 140
         }
 
         floatingView?.setOnTouchListener(object : View.OnTouchListener {
@@ -75,35 +75,28 @@ class FloatingOverlayService : Service() {
             }
         })
 
-        floatingView?.findViewById<Button>(R.id.fltHome)?.setOnClickListener {
+        floatingView?.findViewById<ImageButton>(R.id.fltHome)?.setOnClickListener {
             val i = Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             }
             startActivity(i)
         }
 
-        floatingView?.findViewById<Button>(R.id.fltMaps)?.setOnClickListener {
-            launchPackage("com.google.android.apps.maps")
-        }
+        val mapsBtn = floatingView?.findViewById<ImageButton>(R.id.fltMaps)
+        AppHelper.getAppIcon(this, AppHelper.mapsPackage(this))?.let { mapsBtn?.setImageDrawable(it) }
+        mapsBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.mapsPackage(this)) }
 
-        floatingView?.findViewById<Button>(R.id.fltDidi)?.setOnClickListener {
-            if (!launchPackage("com.didiglobal.passenger")) {
-                launchPackage("com.didi.global.driver")
-            }
-        }
+        val didiBtn = floatingView?.findViewById<ImageButton>(R.id.fltDidi)
+        AppHelper.getAppIcon(this, AppHelper.didiPackage(this))?.let { didiBtn?.setImageDrawable(it) }
+        didiBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.didiPackage(this)) }
 
         windowManager?.addView(floatingView, params)
     }
 
-    private fun launchPackage(pkg: String): Boolean {
-        val intent = packageManager.getLaunchIntentForPackage(pkg) ?: return false
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
-        return true
-    }
-
     override fun onDestroy() {
         super.onDestroy()
-        floatingView?.let { windowManager?.removeView(it) }
+        floatingView?.let {
+            try { windowManager?.removeView(it) } catch (_: Exception) {}
+        }
     }
 }

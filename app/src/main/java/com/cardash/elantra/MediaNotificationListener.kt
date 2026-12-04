@@ -2,12 +2,15 @@ package com.cardash.elantra
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
+import android.view.KeyEvent
 
 data class TrackInfo(
     val appName: String,
@@ -30,8 +33,6 @@ class MediaNotificationListener : NotificationListenerService() {
                 val controllers = mgr.getActiveSessions(component)
                 controllers.firstOrNull { it.packageName.contains("anghami", ignoreCase = true) }
                     ?: controllers.firstOrNull()
-            } catch (_: SecurityException) {
-                null
             } catch (_: Exception) {
                 null
             }
@@ -39,7 +40,7 @@ class MediaNotificationListener : NotificationListenerService() {
 
         fun fetchCurrentTrack(context: Context): TrackInfo {
             val ctrl = getActiveController(context)
-                ?: return TrackInfo("Anghami", "No Track Playing", "Open Anghami & press Play", false, null)
+                ?: return TrackInfo("Anghami", "Tap ▶ to Play", "Anghami ready", false, null)
             val meta = ctrl.metadata
             val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "Playing..."
             val artist = meta?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: ""
@@ -51,12 +52,25 @@ class MediaNotificationListener : NotificationListenerService() {
         }
 
         fun togglePlayPause(context: Context) {
-            val ctrl = getActiveController(context) ?: return
-            val state = ctrl.playbackState?.state
-            if (state == PlaybackState.STATE_PLAYING) {
-                ctrl.transportControls.pause()
-            } else {
-                ctrl.transportControls.play()
+            val ctrl = getActiveController(context)
+            if (ctrl != null) {
+                val state = ctrl.playbackState?.state
+                if (state == PlaybackState.STATE_PLAYING) {
+                    ctrl.transportControls.pause()
+                } else {
+                    ctrl.transportControls.play()
+                }
+                return
+            }
+            // Fallback: send hardware media play key, or launch Anghami
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+            val angPkg = AppHelper.anghamiPackage(context)
+            if (angPkg != null) {
+                val i = context.packageManager.getLaunchIntentForPackage(angPkg)
+                i?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (i != null) context.startActivity(i)
             }
         }
 

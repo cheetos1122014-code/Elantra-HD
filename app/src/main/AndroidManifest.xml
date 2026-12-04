@@ -8,10 +8,10 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <queries>
-        <package android:name="com.google.android.apps.maps" />
-        <package android:name="com.didiglobal.passenger" />
-        <package android:name="com.didi.global.driver" />
-        <package android:name="com.anghami" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -39,7 +39,7 @@
         <service
             android:name=".MediaNotificationListener"
             android:exported="true"
-            android:label="CarDash Media Control"
+            android:label="Elantra HD Media Control"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
