@@ -8,261 +8,303 @@
   html, body {
     width: 100%; height: 100%; overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    transition: background 0.25s ease, color 0.25s ease;
   }
 
-  /* THEME VARIABLES */
+  /* ==================== THEME PALETTES ==================== */
+  /* 1. SPORTY (Carbon + Glowing Cyan & Amber like Mockup #2) */
   body.theme-sporty.night {
-    --bg: radial-gradient(circle at 30% 40%, #0d1b2a 0%, #050a14 70%);
-    --card: rgba(15, 25, 42, 0.78);
-    --card-border: rgba(0, 229, 255, 0.28);
+    --bg: repeating-linear-gradient(45deg, #060b14 0px, #060b14 4px, #09111e 4px, #09111e 8px);
+    --card: linear-gradient(155deg, rgba(16, 30, 50, 0.88), rgba(7, 12, 22, 0.94));
+    --border: rgba(0, 229, 255, 0.38);
     --text: #ffffff;
     --sub: #94a3b8;
     --accent: #00e5ff;
     --accent2: #ff9100;
-    --pill: rgba(255,255,255,0.08);
-    --shadow: 0 8px 24px rgba(0,0,0,0.45);
+    --pill: rgba(255, 255, 255, 0.08);
+    --glow: 0 0 22px rgba(0, 229, 255, 0.14);
+    --radius: 18px;
   }
   body.theme-sporty.day {
-    --bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-    --card: rgba(255, 255, 255, 0.92);
-    --card-border: rgba(2, 132, 199, 0.4);
-    --text: #0f172a;
-    --sub: #334155;
+    --bg: linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%);
+    --card: rgba(255, 255, 255, 0.96);
+    --border: #0284c7;
+    --text: #000000;
+    --sub: #1e293b;
     --accent: #0284c7;
     --accent2: #ea580c;
-    --pill: rgba(15, 23, 42, 0.08);
-    --shadow: 0 4px 16px rgba(15,23,42,0.08);
+    --pill: #e2e8f0;
+    --glow: 0 4px 16px rgba(2, 132, 199, 0.14);
+    --radius: 18px;
   }
 
+  /* 2. CARDS (CarPlay Modular Rounded like Mockup #3) */
   body.theme-cards.night {
     --bg: #0f172a;
     --card: #1e293b;
-    --card-border: rgba(255,255,255,0.08);
+    --border: rgba(255, 255, 255, 0.09);
     --text: #ffffff;
     --sub: #94a3b8;
     --accent: #38bdf8;
-    --accent2: #f97316;
-    --pill: #334155;
-    --shadow: 0 6px 20px rgba(0,0,0,0.35);
+    --accent2: #fb923c;
+    --pill: #283548;
+    --glow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    --radius: 26px;
   }
   body.theme-cards.day {
     --bg: #e2e8f0;
     --card: #ffffff;
-    --card-border: #cbd5e1;
+    --border: #cbd5e1;
     --text: #0f172a;
     --sub: #475569;
     --accent: #0284c7;
     --accent2: #ea580c;
     --pill: #f1f5f9;
-    --shadow: 0 4px 14px rgba(0,0,0,0.06);
+    --glow: 0 4px 14px rgba(0, 0, 0, 0.07);
+    --radius: 26px;
   }
 
+  /* 3. MINIMAL (Ultra Sunlight Contrast Flat like Mockup #1) */
   body.theme-minimal.day {
     --bg: #ffffff;
-    --card: #f1f5f9;
-    --card-border: #cbd5e1;
+    --card: #f4f6f8;
+    --border: #cbd5e1;
     --text: #000000;
     --sub: #334155;
     --accent: #000000;
     --accent2: #ea580c;
     --pill: #e2e8f0;
-    --shadow: none;
+    --glow: none;
+    --radius: 12px;
   }
   body.theme-minimal.night {
     --bg: #000000;
     --card: #111111;
-    --card-border: #2a2a2a;
+    --border: #2c2c2c;
     --text: #ffffff;
     --sub: #a1a1aa;
     --accent: #ffffff;
     --accent2: #ff9100;
-    --pill: #222222;
-    --shadow: none;
+    --pill: #202020;
+    --glow: none;
+    --radius: 12px;
   }
 
-  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
-
-  /* TOP BAR */
-  .topbar {
-    height: 44px; padding: 0 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    flex-shrink: 0;
-  }
-  .top-left { display: flex; align-items: center; gap: 12px; }
-  .clock { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
-  .gps-pill {
-    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-    background: var(--pill); color: var(--accent); display: flex; align-items: center; gap: 5px;
-  }
-  .gps-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-  .top-right { display: flex; align-items: center; gap: 8px; }
-
-  /* PAGE TABS */
-  .tabs { display: flex; gap: 4px; background: var(--pill); padding: 3px; border-radius: 999px; }
-  .tab {
-    padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    color: var(--sub); cursor: pointer; transition: 0.2s;
-  }
-  .tab.active { background: var(--accent); color: #000; }
-  body.theme-minimal.day .tab.active, body.theme-sporty.day .tab.active, body.theme-cards.day .tab.active { color: #fff; }
-
-  .icon-btn {
-    height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--card-border);
-    background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
-    display: flex; align-items: center; gap: 5px; cursor: pointer;
-  }
-  .day-night-pill {
-    height: 30px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--card-border);
-    background: var(--card); display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px;
-  }
-
-  /* CONTENT AREA */
-  .main { flex: 1; padding: 6px 16px 14px 16px; display: none; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); }
+  .main { width: 100%; height: 100%; padding: 6px 14px 12px 14px; display: none; }
   .main.active { display: flex; }
 
-  /* SHARED CARDS */
   .card {
-    background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 22px; box-shadow: var(--shadow);
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--glow);
   }
 
-  /* --- PAGE 0: DASHBOARD --- */
-  #page-dash { gap: 14px; }
+  /* ==================== EQUALIZER ==================== */
+  .eq { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+  .eq span { width: 3.5px; border-radius: 3px; background: var(--accent); height: 4px; }
+  .eq.playing span { animation: eqBounce 0.65s infinite ease-in-out alternate; }
+  .eq.playing span:nth-child(2) { animation-delay: 0.14s; background: #a855f7; }
+  .eq.playing span:nth-child(3) { animation-delay: 0.28s; }
+  .eq.playing span:nth-child(4) { animation-delay: 0.08s; background: var(--accent2); }
+  .eq.playing span:nth-child(5) { animation-delay: 0.22s; }
+  @keyframes eqBounce { 0% { height: 4px; } 100% { height: 20px; } }
+
+  /* ==================== PAGE 0: DASHBOARD ==================== */
+  #page-dash { gap: 12px; }
   .dash-left {
-    flex: 0.92; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 14px; position: relative;
+    flex: 0.94; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px; position: relative;
   }
-  .gauge-wrap { position: relative; width: 205px; height: 205px; display: flex; align-items: center; justify-content: center; }
-  .gauge-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(135deg); }
-  .gauge-center { text-align: center; z-index: 2; }
-  .speed-num { font-size: 62px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
-  .speed-unit { font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 2px; }
-  body.theme-minimal .gauge-svg { display: none; }
-  body.theme-minimal .speed-num { font-size: 92px; }
 
+  /* Sporty & Cards Gauge vs Minimal Giant Text */
+  .gauge-wrap { position: relative; width: 204px; height: 204px; display: flex; align-items: center; justify-content: center; }
+  .gauge-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gauge-center { text-align: center; z-index: 2; }
+  .speed-num { font-size: 62px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+  .speed-unit { font-size: 13px; font-weight: 700; color: var(--sub); margin-top: 2px; }
+
+  /* Minimal overrides */
+  body.theme-minimal .gauge-svg { display: none; }
+  body.theme-minimal .gauge-wrap { height: 130px; }
+  body.theme-minimal .speed-num { font-size: 104px; }
+  body.theme-minimal .speed-unit { font-size: 18px; }
+
+  /* Cards overrides for Dash Left: side-by-side speed + trip */
+  body.theme-cards .dash-left { flex: 1.05; flex-direction: row; justify-content: space-evenly; }
+  body.theme-cards .trip-row { flex-direction: column; margin-top: 0; padding: 16px 20px; text-align: center; }
+  body.theme-cards .trip-val { font-size: 32px; }
+
+  /* Sporty Trip banner */
   .trip-row {
-    display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 8px;
-    padding: 8px 16px; border-radius: 14px; background: var(--pill);
+    display: flex; align-items: center; gap: 12px; margin-top: 8px;
+    padding: 7px 16px; border-radius: 14px; background: var(--pill);
   }
-  .trip-val { font-size: 20px; font-weight: 800; color: var(--accent2); }
+  body.theme-sporty .trip-row { border: 1px solid rgba(255, 145, 0, 0.45); background: rgba(255, 145, 0, 0.08); }
+  .trip-val { font-size: 21px; font-weight: 900; color: var(--accent2); }
   .trip-lbl { font-size: 10px; text-transform: uppercase; color: var(--sub); font-weight: 700; }
   .reset-btn {
-    padding: 5px 10px; border-radius: 8px; border: none; background: var(--card);
+    padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card);
     color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
   }
 
-  .dash-right { flex: 1.25; display: flex; flex-direction: column; gap: 12px; }
-  .music-card {
-    flex: 1.35; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
-  }
+  .dash-right { flex: 1.25; display: flex; flex-direction: column; gap: 10px; }
+  .music-card { flex: 1.3; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; }
   .track-row { display: flex; align-items: center; gap: 14px; }
-  .album-art {
-    width: 68px; height: 68px; border-radius: 14px; object-fit: cover;
-    background: var(--pill); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px;
-  }
+  .album-art { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; background: var(--pill); flex-shrink: 0; }
+  body.theme-sporty .album-art { border: 1.5px solid var(--accent); }
   .track-meta { flex: 1; min-width: 0; }
-  .app-badge { font-size: 11px; font-weight: 700; color: #a855f7; text-transform: uppercase; letter-spacing: 0.6px; }
+  .badge-row { display: flex; align-items: center; justify-content: space-between; }
+  .app-badge { font-size: 11px; font-weight: 800; color: #a855f7; text-transform: uppercase; }
   .track-title { font-size: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .track-artist { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
   .controls { display: flex; align-items: center; justify-content: center; gap: 16px; }
   .ctrl-btn {
-    width: 52px; height: 46px; border-radius: 14px; border: 1px solid var(--card-border);
+    width: 54px; height: 46px; border-radius: 14px; border: 1px solid var(--border);
     background: var(--pill); color: var(--text); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .ctrl-play {
-    width: 66px; height: 52px; border-radius: 999px; border: none;
+    width: 68px; height: 50px; border-radius: 999px; border: none;
     background: var(--accent); color: #000; font-size: 22px; font-weight: 800;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
-  body.theme-minimal.day .ctrl-play, body.theme-sporty.day .ctrl-play, body.theme-cards.day .ctrl-play { color: #fff; }
+  body.day .ctrl-play { color: #fff; }
 
   .apps-row { flex: 0.72; display: flex; gap: 10px; }
   .app-btn {
-    flex: 1; border-radius: 18px; border: 1px solid var(--card-border); background: var(--card);
-    display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 12px;
-    cursor: pointer; box-shadow: var(--shadow);
+    flex: 1; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--card);
+    display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 10px;
+    cursor: pointer; box-shadow: var(--glow);
   }
-  .app-btn img { width: 34px; height: 34px; border-radius: 8px; }
-  .app-btn span { font-size: 15px; font-weight: 700; color: var(--text); }
+  body.theme-cards .app-btn { border-radius: 999px; }
+  body.theme-sporty .app-btn:nth-child(1) { border-color: rgba(0, 229, 255, 0.55); }
+  body.theme-sporty .app-btn:nth-child(2) { border-color: rgba(255, 145, 0, 0.65); }
+  body.theme-sporty .app-btn:nth-child(3) { border-color: rgba(168, 85, 247, 0.65); }
+  .app-btn img { width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0; }
+  .app-btn span { font-size: 17px; font-weight: 800; color: var(--text); }
 
-  /* --- PAGE 1: ANGHAMI FULL --- */
-  #page-music { gap: 24px; align-items: center; padding: 12px 24px; }
-  .big-art {
-    width: 220px; height: 220px; border-radius: 24px; object-fit: cover;
-    background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--shadow); flex-shrink: 0;
+  /* ==================== PAGE 1: ANGHAMI FULL (3 DISTINCT STYLES) ==================== */
+  #page-music { padding: 8px 16px 14px 16px; }
+  .music-full-card {
+    width: 100%; height: 100%; border-radius: var(--radius); border: 1.5px solid var(--border);
+    position: relative; overflow: hidden; display: flex; align-items: center; gap: 28px; padding: 20px 28px;
+    background: var(--card); box-shadow: var(--glow);
   }
-  .music-full-right { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-  .big-title { font-size: 30px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; }
-  .big-artist { font-size: 17px; color: var(--sub); margin-top: 4px; }
-  .big-controls { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+  .bg-blur {
+    position: absolute; inset: -24px; background-size: cover; background-position: center;
+    filter: blur(28px) brightness(0.32); z-index: 0; opacity: 0.9;
+  }
+  body.theme-minimal .bg-blur { display: none; }
+  body.day .bg-blur { opacity: 0.16; }
+
+  .big-art {
+    width: 224px; height: 224px; border-radius: 24px; object-fit: cover;
+    z-index: 1; box-shadow: 0 14px 36px rgba(0,0,0,0.55); flex-shrink: 0; background: var(--pill);
+  }
+  /* Sporty vinyl spinning disc! */
+  body.theme-sporty .big-art {
+    border-radius: 50%; border: 4px solid var(--accent);
+    box-shadow: 0 0 28px rgba(0, 229, 255, 0.35);
+  }
+  body.theme-sporty .big-art.spinning { animation: spinDisc 14s linear infinite; }
+  @keyframes spinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  body.theme-minimal .big-art { border-radius: 10px; box-shadow: none; border: 2px solid var(--border); }
+
+  .music-full-right { flex: 1; z-index: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .big-title { font-size: 32px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; }
+  .big-artist { font-size: 18px; color: var(--sub); margin-top: 4px; }
+  .big-eq { height: 34px; gap: 5px; margin-top: 14px; }
+  .big-eq span { width: 6px; }
+  .big-eq.playing span { animation: eqBig 0.65s infinite ease-in-out alternate; }
+  @keyframes eqBig { 0% { height: 6px; } 100% { height: 34px; } }
+  .big-controls { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
   .big-btn {
-    width: 68px; height: 62px; border-radius: 18px; border: 1px solid var(--card-border);
-    background: var(--card); color: var(--text); font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    width: 68px; height: 58px; border-radius: 18px; border: 1px solid var(--border);
+    background: var(--pill); color: var(--text); font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .big-play {
-    width: 84px; height: 68px; border-radius: 999px; border: none;
+    width: 84px; height: 64px; border-radius: 999px; border: none;
     background: #a855f7; color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   .open-ang-btn {
-    margin-top: 16px; height: 42px; border-radius: 12px; border: 1px solid var(--card-border);
-    background: var(--pill); color: var(--text); font-size: 14px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; width: 256px;
+    margin-top: 14px; height: 42px; width: 260px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--pill); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
   }
 
-  /* --- PAGE 2: SPLIT MAP RIGHT PANEL --- */
-  #page-split { flex-direction: column; gap: 8px; padding: 4px 12px 12px 12px; }
-  .split-top {
-    flex: 1.05; display: flex; align-items: center; justify-content: space-around; padding: 8px 12px;
-  }
-  .mini-gauge-wrap { position: relative; width: 118px; height: 118px; display: flex; align-items: center; justify-content: center; }
-  .mini-speed { font-size: 38px; font-weight: 800; line-height: 1; }
+  /* ==================== PAGE 2: SPLIT MAP RIGHT (3 DISTINCT STYLES) ==================== */
+  #page-split { flex-direction: column; gap: 8px; padding: 2px 10px 10px 10px; }
+  .split-top { flex: 1.08; display: flex; align-items: center; justify-content: space-around; padding: 6px 10px; }
+  .mini-gauge-wrap { position: relative; width: 126px; height: 126px; display: flex; align-items: center; justify-content: center; }
+  .mini-speed { font-size: 40px; font-weight: 900; line-height: 1; }
+
+  /* Minimal Split: giant numbers, no circle */
   body.theme-minimal .mini-gauge-wrap .gauge-svg { display: none; }
-  body.theme-minimal .mini-speed { font-size: 52px; }
+  body.theme-minimal .mini-speed { font-size: 60px; }
+  /* Sporty Split: vertical centered gauge + trip/time below like mockup #2! */
+  body.theme-sporty .split-top { flex-direction: column; padding: 4px 8px; }
+  body.theme-sporty .mini-gauge-wrap { width: 112px; height: 112px; }
+  body.theme-sporty .split-trip-box { display: flex; align-items: center; gap: 10px; margin-top: -4px; }
+  body.theme-sporty .split-trip-num { font-size: 20px; }
+  /* Cards Split: side-by-side clean CarPlay card like Mockup #3! */
+  body.theme-cards .split-trip-num { font-size: 32px; }
+
   .split-trip-box { text-align: center; }
-  .split-trip-num { font-size: 26px; font-weight: 800; color: var(--accent2); }
-  .split-music { flex: 0.95; padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; }
-  .split-apps { flex: 0.56; display: flex; gap: 8px; }
-  .split-apps .app-btn { border-radius: 14px; padding: 0 6px; gap: 6px; }
-  .split-apps .app-btn img { width: 26px; height: 26px; }
-  .split-apps .app-btn span { font-size: 13px; }
+  .split-trip-num { font-size: 28px; font-weight: 900; color: var(--accent2); }
+  .split-music { flex: 0.92; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .split-apps { flex: 0.56; display: flex; gap: 6px; }
+  .split-apps .app-btn { border-radius: var(--radius); padding: 0 6px; gap: 6px; }
+  body.theme-cards .split-apps .app-btn { border-radius: 999px; }
+  .split-apps .app-btn img { width: 28px; height: 28px; }
+  .split-apps .app-btn span { font-size: 14px; }
+
+  /* EXACT BUTTON STYLES MATCHING THE 3 MOCKUPS */
+  .app-btn svg.app-svg { width: 32px; height: 32px; flex-shrink: 0; }
+  .split-apps .app-btn svg.app-svg { width: 24px; height: 24px; }
+
+  /* 1. CARDS: Soft rounded pills with clean transparent logos */
+  body.theme-cards .app-btn {
+    border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
+    background: #232d3f; box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+  }
+  body.theme-cards.day .app-btn { background: #ffffff; border: 1px solid #cbd5e1; }
+
+  /* 2. SPORTY: Sci-fi HUD notched neon frames (Cyan / Amber / Purple) */
+  body.theme-sporty .app-btn {
+    border-radius: 12px; position: relative;
+    background: linear-gradient(180deg, rgba(12,24,38,0.95) 0%, rgba(6,12,22,0.98) 100%);
+  }
+  body.theme-sporty .app-btn.btn-maps {
+    border: 1.5px solid #00e5ff;
+    box-shadow: inset 0 0 14px rgba(0,229,255,0.22), 0 0 12px rgba(0,229,255,0.25);
+  }
+  body.theme-sporty .app-btn.btn-didi {
+    border: 1.5px solid #ff9100;
+    box-shadow: inset 0 0 14px rgba(255,145,0,0.22), 0 0 12px rgba(255,145,0,0.25);
+  }
+  body.theme-sporty .app-btn.btn-ang {
+    border: 1.5px solid #a855f7;
+    box-shadow: inset 0 0 14px rgba(168,85,247,0.22), 0 0 12px rgba(168,85,247,0.25);
+  }
+  body.theme-sporty.day .app-btn { background: #ffffff; }
+
+  /* 3. MINIMAL: High-Contrast Solid Blocks (White Maps, Navy DiDi, Purple Anghami) */
+  body.theme-minimal .app-btn { border-radius: 16px; border: none; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+  body.theme-minimal .app-btn.btn-maps { background: #ffffff; }
+  body.theme-minimal .app-btn.btn-maps span { color: #000000; }
+  body.theme-minimal .app-btn.btn-didi { background: #0b172a; }
+  body.theme-minimal .app-btn.btn-didi span { color: #ffffff; }
+  body.theme-minimal .app-btn.btn-ang { background: #2e1065; }
+  body.theme-minimal .app-btn.btn-ang span { color: #ffffff; }
+
 </style>
 </head>
 <body class="theme-sporty night">
 
-  <div class="topbar">
-    <div class="top-left">
-      <div class="clock" id="clock">12:00 PM</div>
-      <div class="gps-pill"><div class="gps-dot"></div><span id="gpsText">GPS...</span></div>
-    </div>
-    <div class="top-right">
-      <div class="tabs">
-        <div class="tab active" onclick="setPage(0)">Dash</div>
-        <div class="tab" onclick="setPage(1)">Anghami</div>
-        <div class="tab" onclick="setPage(2)">Map+Dash</div>
-        <div class="tab" onclick="Android.openMaps()">G-Maps ↗</div>
-      </div>
-      <button class="icon-btn" id="themeBtn" onclick="nextTheme()">🎨 Sporty</button>
-      <div class="day-night-pill" id="dnBtn" onclick="toggleDayNight()">🌙</div>
-    </div>
-  </div>
-
-  <!-- PAGE 0: MAIN DASHBOARD -->
+  <!-- PAGE 0: DASHBOARD -->
   <div class="main active" id="page-dash">
     <div class="card dash-left">
       <div class="gauge-wrap">
-        <svg class="gauge-svg" viewBox="0 0 200 200">
-          <defs>
-            <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#00e5ff" />
-              <stop offset="75%" stop-color="#38bdf8" />
-              <stop offset="100%" stop-color="#ff9100" />
-            </linearGradient>
-          </defs>
-          <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="14" stroke-dasharray="386 515" stroke-linecap="round"/>
-          <circle id="gaugeArc" cx="100" cy="100" r="82" fill="none" stroke="url(#gGrad)" stroke-width="14" stroke-dasharray="0 515" stroke-linecap="round"/>
-        </svg>
+        <svg class="gauge-svg" viewBox="0 0 200 200" id="svgMain"></svg>
         <div class="gauge-center">
           <div class="speed-num" id="speedVal">0</div>
           <div class="speed-unit">km/h</div>
@@ -282,7 +324,10 @@
         <div class="track-row">
           <img class="album-art" id="artDash" src="" onerror="this.style.display='none'" />
           <div class="track-meta">
-            <div class="app-badge" id="appBadge">Anghami</div>
+            <div class="badge-row">
+              <div class="app-badge">ANGHAMI</div>
+              <div class="eq" id="eqDash"><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
             <div class="track-title" id="titleDash">Ready to Play</div>
             <div class="track-artist" id="artistDash">Tap ▶ or Anghami icon</div>
           </div>
@@ -295,154 +340,169 @@
       </div>
 
       <div class="apps-row">
-        <div class="app-btn" onclick="Android.openMaps()"><img id="icoMaps1" /><span>Maps</span></div>
-        <div class="app-btn" onclick="Android.openDidi()"><img id="icoDidi1" /><span>DiDi</span></div>
-        <div class="app-btn" onclick="Android.openAnghami()"><img id="icoAng1" /><span>Anghami</span></div>
+        <div class="app-btn btn-maps" onclick="Android.openMaps()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#48b564" d="M35.76 26.36l-11.76 14-11.76-14C10.8 24.5 10 22.15 10 19.6 10 11.54 16.27 5 24 5s14 6.54 14 14.6c0 2.55-.8 4.9-2.24 6.76z"/><path fill="#fcc60e" d="M24 5c-4.7 0-8.87 2.3-11.4 5.84L24 22l11.4-11.16C32.87 7.3 28.7 5 24 5z"/><path fill="#2c85eb" d="M12.6 10.84C10.97 13.1 10 15.93 10 19c0 2.55.8 4.9 2.24 6.76L24 22 12.6 10.84z"/><path fill="#ed5748" d="M35.4 10.84L24 22l11.76 4.36C37.2 24.5 38 22.15 38 19.6c0-3.28-.98-6.3-2.6-8.76z"/><circle cx="24" cy="19" r="5.5" fill="#fff"/></svg><span>Maps</span></div>
+        <div class="app-btn btn-didi" onclick="Android.openDidi()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#ff7d26" d="M8 14h26c4.4 0 8 3.6 8 8v1c0 10-8.1 18-18 18S6 33 6 23v-7c0-1.1.9-2 2-2zm6 7v2c0 5.5 4.5 10 10 10s10-4.5 10-10v-2H14z"/></svg><span>DiDi</span></div>
+        <div class="app-btn btn-ang" onclick="Android.openAnghami()"><svg class="app-svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#a855f7" stroke-width="4"/><circle cx="24" cy="24" r="12" fill="none" stroke="#c084fc" stroke-width="3.5"/><circle cx="24" cy="24" r="5" fill="#a855f7"/></svg><span>Anghami</span></div>
       </div>
     </div>
   </div>
 
   <!-- PAGE 1: ANGHAMI FULL -->
   <div class="main" id="page-music">
-    <img class="big-art" id="artBig" src="" />
-    <div class="music-full-right">
-      <div class="app-badge">ANGHAMI PLAYER</div>
-      <div class="big-title" id="titleBig">Ready to Play</div>
-      <div class="big-artist" id="artistBig">Tap ▶ to start</div>
-      <div class="big-controls">
-        <button class="big-btn" onclick="Android.prev()">⏮</button>
-        <button class="big-play" id="playBig" onclick="Android.playPause()">▶</button>
-        <button class="big-btn" onclick="Android.next()">⏭</button>
+    <div class="music-full-card">
+      <div class="bg-blur" id="bgBlur"></div>
+      <img class="big-art" id="artBig" src="" />
+      <div class="music-full-right">
+        <div class="app-badge">ANGHAMI PLAYER</div>
+        <div class="big-title" id="titleBig">Ready to Play</div>
+        <div class="big-artist" id="artistBig">Tap ▶ to start</div>
+        <div class="eq big-eq" id="eqBig"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="big-controls">
+          <button class="big-btn" onclick="Android.prev()">⏮</button>
+          <button class="big-play" id="playBig" onclick="Android.playPause()">▶</button>
+          <button class="big-btn" onclick="Android.next()">⏭</button>
+        </div>
+        <button class="open-ang-btn" onclick="Android.openAnghami()">Open Anghami App (Playlists)</button>
       </div>
-      <button class="open-ang-btn" onclick="Android.openAnghami()">Open Anghami App (Playlists)</button>
     </div>
   </div>
 
-  <!-- PAGE 2: SPLIT MAP RIGHT SIDE -->
+  <!-- PAGE 2: SPLIT MAP RIGHT -->
   <div class="main" id="page-split">
     <div class="card split-top">
       <div class="mini-gauge-wrap">
-        <svg class="gauge-svg" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="16" stroke-dasharray="386 515" stroke-linecap="round"/>
-          <circle id="miniArc" cx="100" cy="100" r="82" fill="none" stroke="url(#gGrad)" stroke-width="16" stroke-dasharray="0 515" stroke-linecap="round"/>
-        </svg>
+        <svg class="gauge-svg" viewBox="0 0 200 200" id="svgMini"></svg>
         <div class="gauge-center">
           <div class="mini-speed" id="speedSplit">0</div>
           <div class="speed-unit">km/h</div>
         </div>
       </div>
       <div class="split-trip-box">
-        <div class="trip-lbl">Trip</div>
-        <div class="split-trip-num" id="tripSplit">0.0 km</div>
-        <button class="reset-btn" style="margin-top:6px" onclick="Android.resetTrip()">Reset</button>
+        <div>
+          <div class="trip-lbl">Trip</div>
+          <div class="split-trip-num" id="tripSplit">0.0 km</div>
+        </div>
+        <button class="reset-btn" style="margin-top:4px" onclick="Android.resetTrip()">Reset</button>
       </div>
     </div>
 
     <div class="card split-music">
       <div class="track-row" style="gap:10px">
-        <img class="album-art" id="artSplit" style="width:44px;height:44px;border-radius:10px" />
+        <img class="album-art" id="artSplit" style="width:42px;height:42px;border-radius:10px" />
         <div class="track-meta">
           <div class="track-title" id="titleSplit" style="font-size:15px">Ready to Play</div>
           <div class="track-artist" id="artistSplit" style="font-size:12px">Anghami</div>
         </div>
+        <div class="eq" id="eqSplit"><span></span><span></span><span></span><span></span></div>
       </div>
       <div class="controls" style="gap:12px">
-        <button class="ctrl-btn" style="height:38px;width:48px;font-size:16px" onclick="Android.prev()">⏮</button>
-        <button class="ctrl-play" id="playSplit" style="height:40px;width:58px;font-size:18px" onclick="Android.playPause()">▶</button>
-        <button class="ctrl-btn" style="height:38px;width:48px;font-size:16px" onclick="Android.next()">⏭</button>
+        <button class="ctrl-btn" style="height:36px;width:48px;font-size:16px" onclick="Android.prev()">⏮</button>
+        <button class="ctrl-play" id="playSplit" style="height:38px;width:58px;font-size:18px" onclick="Android.playPause()">▶</button>
+        <button class="ctrl-btn" style="height:36px;width:48px;font-size:16px" onclick="Android.next()">⏭</button>
       </div>
     </div>
 
     <div class="split-apps">
-      <div class="app-btn" onclick="Android.openMaps()"><img id="icoMaps2" /><span>Maps</span></div>
-      <div class="app-btn" onclick="Android.openDidi()"><img id="icoDidi2" /><span>DiDi</span></div>
-      <div class="app-btn" onclick="Android.openAnghami()"><img id="icoAng2" /><span>Anghami</span></div>
+      <div class="app-btn btn-maps" onclick="Android.openMaps()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#48b564" d="M35.76 26.36l-11.76 14-11.76-14C10.8 24.5 10 22.15 10 19.6 10 11.54 16.27 5 24 5s14 6.54 14 14.6c0 2.55-.8 4.9-2.24 6.76z"/><path fill="#fcc60e" d="M24 5c-4.7 0-8.87 2.3-11.4 5.84L24 22l11.4-11.16C32.87 7.3 28.7 5 24 5z"/><path fill="#2c85eb" d="M12.6 10.84C10.97 13.1 10 15.93 10 19c0 2.55.8 4.9 2.24 6.76L24 22 12.6 10.84z"/><path fill="#ed5748" d="M35.4 10.84L24 22l11.76 4.36C37.2 24.5 38 22.15 38 19.6c0-3.28-.98-6.3-2.6-8.76z"/><circle cx="24" cy="19" r="5.5" fill="#fff"/></svg><span>Maps</span></div>
+      <div class="app-btn btn-didi" onclick="Android.openDidi()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#ff7d26" d="M8 14h26c4.4 0 8 3.6 8 8v1c0 10-8.1 18-18 18S6 33 6 23v-7c0-1.1.9-2 2-2zm6 7v2c0 5.5 4.5 10 10 10s10-4.5 10-10v-2H14z"/></svg><span>DiDi</span></div>
+      <div class="app-btn btn-ang" onclick="Android.openAnghami()"><svg class="app-svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#a855f7" stroke-width="4"/><circle cx="24" cy="24" r="12" fill="none" stroke="#c084fc" stroke-width="3.5"/><circle cx="24" cy="24" r="5" fill="#a855f7"/></svg><span>Anghami</span></div>
     </div>
   </div>
 
 <script>
   const themes = ['minimal', 'sporty', 'cards'];
-  const themeNames = ['Minimal', 'Sporty', 'Cards'];
   let curTheme = 1;
   let isNight = true;
   let curPage = 0;
 
-  // Horizontal swipe gesture across the UI
+  function buildGaugeSVG(svgId) {
+    const svg = document.getElementById(svgId);
+    let ticks = '';
+    const count = 26;
+    for (let i = 0; i <= count; i++) {
+      const deg = 135 + (270 * i / count);
+      const rad = deg * Math.PI / 180;
+      const x1 = 100 + 66 * Math.cos(rad);
+      const y1 = 100 + 66 * Math.sin(rad);
+      const x2 = 100 + 75 * Math.cos(rad);
+      const y2 = 100 + 75 * Math.sin(rad);
+      const col = i > 18 ? '#ff9100' : '#00e5ff';
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="2.6" stroke-opacity="0.78" stroke-linecap="round"/>`;
+    }
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="g_${svgId}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00e5ff"/>
+          <stop offset="70%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#ff9100"/>
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="11" stroke-dasharray="405 540" stroke-linecap="round" transform="rotate(135 100 100)"/>
+      <circle id="arc_${svgId}" cx="100" cy="100" r="86" fill="none" stroke="url(#g_${svgId})" stroke-width="11" stroke-dasharray="14 540" stroke-linecap="round" transform="rotate(135 100 100)"/>
+      ${ticks}
+    `;
+  }
+  buildGaugeSVG('svgMain');
+  buildGaugeSVG('svgMini');
+
   let startX = 0;
   document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive: true});
   document.addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - startX;
     if (Math.abs(dx) > 75) {
       if (dx < 0) {
-        if (curPage < 2) setPage(curPage + 1);
+        if (curPage < 2) Android.setPage(curPage + 1);
         else Android.openMaps();
       } else if (curPage > 0) {
-        setPage(curPage - 1);
+        Android.setPage(curPage - 1);
       }
     }
   }, {passive: true});
 
-  function setPage(p) {
+  function showPage(p) {
     curPage = p;
     document.querySelectorAll('.main').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab').forEach((el, idx) => el.classList.toggle('active', idx === p));
     if (p === 0) document.getElementById('page-dash').classList.add('active');
     if (p === 1) document.getElementById('page-music').classList.add('active');
     if (p === 2) document.getElementById('page-split').classList.add('active');
-    Android.onPageChanged(p);
   }
 
-  function applyClasses() {
+  function applyTheme(t, n) {
+    curTheme = t; isNight = n;
     document.body.className = 'theme-' + themes[curTheme] + ' ' + (isNight ? 'night' : 'day');
-    document.getElementById('themeBtn').innerText = '🎨 ' + themeNames[curTheme];
-    document.getElementById('dnBtn').innerText = isNight ? '🌙' : '☀️';
   }
 
-  function nextTheme() {
-    curTheme = (curTheme + 1) % 3;
-    applyClasses();
-    Android.savePrefs(curTheme, isNight);
-  }
-
-  function toggleDayNight() {
-    isNight = !isNight;
-    applyClasses();
-    Android.savePrefs(curTheme, isNight);
-  }
-
-  function setAppIcons(mapsB64, didiB64, angB64) {
+  function setAppIcons(mapsB64, didiB64, angB64) { return;
     if (mapsB64) { document.getElementById('icoMaps1').src = mapsB64; document.getElementById('icoMaps2').src = mapsB64; }
     if (didiB64) { document.getElementById('icoDidi1').src = didiB64; document.getElementById('icoDidi2').src = didiB64; }
     if (angB64)  { document.getElementById('icoAng1').src = angB64;  document.getElementById('icoAng2').src = angB64; }
   }
 
-  function initPrefs(t, n) {
-    curTheme = t; isNight = n; applyClasses();
-  }
-
-  function updateState(speed, trip, clock, gps, title, artist, playing, artB64) {
-    document.getElementById('clock').innerText = clock;
-    document.getElementById('gpsText').innerText = gps;
+  function updateState(speed, trip, title, artist, playing, artB64) {
     document.getElementById('speedVal').innerText = speed;
     document.getElementById('speedSplit').innerText = speed;
     document.getElementById('tripVal').innerText = trip;
     document.getElementById('tripSplit').innerText = trip;
 
-    const dashLen = Math.min(1, speed / 180) * 386;
-    document.getElementById('gaugeArc').setAttribute('stroke-dasharray', dashLen + ' 515');
-    document.getElementById('miniArc').setAttribute('stroke-dasharray', dashLen + ' 515');
+    const dashLen = Math.max(14, Math.min(1, speed / 180) * 405);
+    document.getElementById('arc_svgMain').setAttribute('stroke-dasharray', dashLen + ' 540');
+    document.getElementById('arc_svgMini').setAttribute('stroke-dasharray', dashLen + ' 540');
 
     ['Dash', 'Big', 'Split'].forEach(k => {
       document.getElementById('title' + k).innerText = title;
       document.getElementById('artist' + k).innerText = artist;
       document.getElementById('play' + k).innerText = playing ? '⏸' : '▶';
+      document.getElementById('eq' + k).classList.toggle('playing', playing);
     });
+    document.getElementById('artBig').classList.toggle('spinning', playing);
+
     if (artB64) {
       ['artDash', 'artBig', 'artSplit'].forEach(id => {
         const img = document.getElementById(id);
         img.style.display = 'block';
         img.src = artB64;
       });
+      document.getElementById('bgBlur').style.backgroundImage = `url('${artB64}')`;
     }
   }
 </script>

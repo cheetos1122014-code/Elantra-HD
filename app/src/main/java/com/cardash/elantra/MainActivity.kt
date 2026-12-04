@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.BitmapDrawable
@@ -28,6 +29,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -47,12 +49,15 @@ import java.util.Locale
 
 class MainActivity : AppCompatActivity(), LocationListener {
 
+    private lateinit var rootContainer: LinearLayout
     private lateinit var mapContainer: FrameLayout
     private lateinit var osmMap: MapView
+    private lateinit var topBarWeb: WebView
     private lateinit var webView: WebView
 
     private var isNightMode = true
     private var currentThemeIndex = 1 // 0=Minimal, 1=Sporty, 2=Cards
+    private var currentPage = 0
 
     private var currentSpeedKmh = 0
     private var tripMeters = 0.0
@@ -60,6 +65,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private var gpsLabel = "GPS..."
     private var carMarker: Marker? = null
     private var followCar = true
+    private var topReady = false
     private var webReady = false
 
     private lateinit var locationManager: LocationManager
@@ -84,15 +90,17 @@ class MainActivity : AppCompatActivity(), LocationListener {
         isNightMode = prefs.getBoolean("night_mode", true)
         currentThemeIndex = prefs.getInt("theme_idx", 1)
 
+        rootContainer = findViewById(R.id.rootContainer)
         mapContainer = findViewById(R.id.mapContainer)
         osmMap = findViewById(R.id.osmMap)
+        topBarWeb = findViewById(R.id.topBarWeb)
         webView = findViewById(R.id.webView)
 
         osmMap.setTileSource(TileSourceFactory.MAPNIK)
         osmMap.setMultiTouchControls(true)
         osmMap.controller.setZoom(16.8)
         osmMap.controller.setCenter(GeoPoint(30.0131, 31.2089))
-        applyMapFilter()
+        applyThemeColors()
 
         findViewById<Button>(R.id.btnZoomIn).setOnClickListener { osmMap.controller.zoomIn() }
         findViewById<Button>(R.id.btnZoomOut).setOnClickListener { osmMap.controller.zoomOut() }
@@ -101,16 +109,31 @@ class MainActivity : AppCompatActivity(), LocationListener {
             lastLocation?.let { osmMap.controller.animateTo(GeoPoint(it.latitude, it.longitude)) }
         }
 
+        val bridge = WebBridge()
+
+        topBarWeb.settings.apply {
+            javaScriptEnabled = true
+            cacheMode = WebSettings.LOAD_NO_CACHE
+        }
+        topBarWeb.addJavascriptInterface(bridge, "Android")
+        topBarWeb.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                topReady = true
+                pushStateToWeb()
+            }
+        }
+        topBarWeb.loadUrl("file:///android_asset/topbar.html")
+
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             cacheMode = WebSettings.LOAD_NO_CACHE
         }
-        webView.addJavascriptInterface(WebBridge(), "Android")
+        webView.addJavascriptInterface(bridge, "Android")
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 webReady = true
-                webView.evaluateJavascript("initPrefs($currentThemeIndex, $isNightMode)", null)
+                webView.evaluateJavascript("applyTheme($currentThemeIndex, $isNightMode)", null)
                 val mapsIco = drawableToBase64(AppHelper.getAppIcon(this@MainActivity, AppHelper.mapsPackage(this@MainActivity)))
                 val didiIco = drawableToBase64(AppHelper.getAppIcon(this@MainActivity, AppHelper.didiPackage(this@MainActivity)))
                 val angIco = drawableToBase64(AppHelper.getAppIcon(this@MainActivity, AppHelper.anghamiPackage(this@MainActivity)))
@@ -133,12 +156,17 @@ class MainActivity : AppCompatActivity(), LocationListener {
         enableFullScreen()
         osmMap.onResume()
         startLocationUpdates()
+        // Hide floating bubble while inside Elantra HD
         stopService(Intent(this, FloatingOverlayService::class.java))
     }
 
     override fun onPause() {
         super.onPause()
         osmMap.onPause()
+        // Show compact floating bubble whenever user leaves Elantra HD (Home, Maps, DiDi, Anghami)
+        if (Settings.canDrawOverlays(this)) {
+            startService(Intent(this, FloatingOverlayService::class.java))
+        }
     }
 
     override fun onDestroy() {
@@ -148,7 +176,13 @@ class MainActivity : AppCompatActivity(), LocationListener {
         stopService(Intent(this, FloatingOverlayService::class.java))
     }
 
-    private fun applyMapFilter() {
+    private fun applyThemeColors() {
+        val bgHex = if (isNightMode) {
+            when (currentThemeIndex) { 0 -> "#000000"; 1 -> "#050811"; else -> "#0F172A" }
+        } else {
+            when (currentThemeIndex) { 0 -> "#FFFFFF"; 1 -> "#F8FAFC"; else -> "#E2E8F0" }
+        }
+        rootContainer.setBackgroundColor(Color.parseColor(bgHex))
         if (isNightMode) {
             val inv = ColorMatrix(floatArrayOf(
                 -1f, 0f, 0f, 0f, 255f,
@@ -163,22 +197,29 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun pushStateToWeb() {
-        if (!webReady) return
         val clock = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
-        val trip = String.format(Locale.US, "%.1f km", tripMeters / 1000.0)
-        val track = MediaNotificationListener.fetchCurrentTrack(this)
-        val artB64 = bitmapToBase64(track.albumArt)
-        val js = "updateState($currentSpeedKmh, ${JSONObject.quote(trip)}, ${JSONObject.quote(clock)}, " +
-            "${JSONObject.quote(gpsLabel)}, ${JSONObject.quote(track.title)}, ${JSONObject.quote(track.artist)}, " +
-            "${track.isPlaying}, ${JSONObject.quote(artB64)})"
-        webView.evaluateJavascript(js, null)
+        if (topReady) {
+            topBarWeb.evaluateJavascript(
+                "syncTop($currentPage, $currentThemeIndex, $isNightMode, ${JSONObject.quote(clock)}, ${JSONObject.quote(gpsLabel)})",
+                null
+            )
+        }
+        if (webReady) {
+            val trip = String.format(Locale.US, "%.1f km", tripMeters / 1000.0)
+            val track = MediaNotificationListener.fetchCurrentTrack(this)
+            val artB64 = bitmapToBase64(track.albumArt)
+            val js = "updateState($currentSpeedKmh, ${JSONObject.quote(trip)}, " +
+                "${JSONObject.quote(track.title)}, ${JSONObject.quote(track.artist)}, " +
+                "${track.isPlaying}, ${JSONObject.quote(artB64)})"
+            webView.evaluateJavascript(js, null)
+        }
     }
 
     private fun bitmapToBase64(bmp: Bitmap?): String {
         if (bmp == null) return ""
-        val scaled = Bitmap.createScaledBitmap(bmp, 128, 128, true)
+        val scaled = Bitmap.createScaledBitmap(bmp, 160, 160, true)
         val baos = ByteArrayOutputStream()
-        scaled.compress(Bitmap.CompressFormat.JPEG, 80, baos)
+        scaled.compress(Bitmap.CompressFormat.JPEG, 85, baos)
         return "data:image/jpeg;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
     }
 
@@ -273,30 +314,38 @@ class MainActivity : AppCompatActivity(), LocationListener {
         if (provider == LocationManager.GPS_PROVIDER) gpsLabel = "GPS Off"
     }
 
-    private fun showFloatingBubble() {
-        if (Settings.canDrawOverlays(this)) {
-            startService(Intent(this, FloatingOverlayService::class.java))
-        }
-    }
-
     inner class WebBridge {
         @JavascriptInterface
-        fun onPageChanged(page: Int) {
+        fun setPage(page: Int) {
             runOnUiThread {
+                currentPage = page
                 mapContainer.visibility = if (page == 2) View.VISIBLE else View.GONE
+                if (webReady) webView.evaluateJavascript("showPage($page)", null)
+                pushStateToWeb()
             }
         }
 
         @JavascriptInterface
-        fun savePrefs(theme: Int, night: Boolean) {
+        fun nextTheme() {
             runOnUiThread {
-                currentThemeIndex = theme
-                isNightMode = night
+                currentThemeIndex = (currentThemeIndex + 1) % 3
                 getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE).edit()
-                    .putInt("theme_idx", theme)
-                    .putBoolean("night_mode", night)
-                    .apply()
-                applyMapFilter()
+                    .putInt("theme_idx", currentThemeIndex).apply()
+                applyThemeColors()
+                if (webReady) webView.evaluateJavascript("applyTheme($currentThemeIndex, $isNightMode)", null)
+                pushStateToWeb()
+            }
+        }
+
+        @JavascriptInterface
+        fun toggleDayNight() {
+            runOnUiThread {
+                isNightMode = !isNightMode
+                getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE).edit()
+                    .putBoolean("night_mode", isNightMode).apply()
+                applyThemeColors()
+                if (webReady) webView.evaluateJavascript("applyTheme($currentThemeIndex, $isNightMode)", null)
+                pushStateToWeb()
             }
         }
 
@@ -311,10 +360,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         @JavascriptInterface
         fun playPause() {
             runOnUiThread {
-                val handled = MediaNotificationListener.togglePlayPause(this@MainActivity)
-                if (!handled) {
-                    Toast.makeText(this@MainActivity, "Sent Play to Anghami", Toast.LENGTH_SHORT).show()
-                }
+                MediaNotificationListener.togglePlayPause(this@MainActivity)
                 handler.postDelayed({ pushStateToWeb() }, 350)
             }
         }
@@ -338,7 +384,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
         @JavascriptInterface
         fun openMaps() {
             runOnUiThread {
-                showFloatingBubble()
                 if (!AppHelper.launchApp(this@MainActivity, AppHelper.mapsPackage(this@MainActivity))) {
                     Toast.makeText(this@MainActivity, "Google Maps not installed", Toast.LENGTH_SHORT).show()
                 }
@@ -348,7 +393,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
         @JavascriptInterface
         fun openDidi() {
             runOnUiThread {
-                showFloatingBubble()
                 if (!AppHelper.launchApp(this@MainActivity, AppHelper.didiPackage(this@MainActivity))) {
                     Toast.makeText(this@MainActivity, "DiDi not installed", Toast.LENGTH_SHORT).show()
                 }
@@ -358,7 +402,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
         @JavascriptInterface
         fun openAnghami() {
             runOnUiThread {
-                showFloatingBubble()
                 if (!AppHelper.launchApp(this@MainActivity, AppHelper.anghamiPackage(this@MainActivity))) {
                     Toast.makeText(this@MainActivity, "Anghami not installed", Toast.LENGTH_SHORT).show()
                 }

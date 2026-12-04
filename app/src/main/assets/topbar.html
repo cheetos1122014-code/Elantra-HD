@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 44px; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body.night { --bg: #050811; --text: #fff; --sub: #94a3b8; --pill: rgba(255,255,255,0.08); --card: rgba(255,255,255,0.06); --border: rgba(255,255,255,0.12); --accent: #00e5ff; --accent-txt: #000; }
+  body.day   { --bg: #f8fafc; --text: #000; --sub: #334155; --pill: rgba(15,23,42,0.08); --card: #ffffff; --border: #cbd5e1; --accent: #0284c7; --accent-txt: #fff; }
+  body.theme-minimal.day { --bg: #ffffff; --accent: #000000; --accent-txt: #ffffff; }
+  body {
+    background: var(--bg); color: var(--text);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+  }
+  .left { display: flex; align-items: center; gap: 10px; }
+  .clock { font-size: 15px; font-weight: 800; }
+  .gps { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--pill); color: var(--accent); display: flex; align-items: center; gap: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .right { display: flex; align-items: center; gap: 8px; }
+  .tabs { display: flex; gap: 3px; background: var(--pill); padding: 3px; border-radius: 999px; }
+  .tab { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--sub); cursor: pointer; }
+  .tab.active { background: var(--accent); color: var(--accent-txt); }
+  .pill-btn {
+    height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 4px; cursor: pointer;
+  }
+</style>
+</head>
+<body class="theme-sporty night">
+  <div class="left">
+    <div class="clock" id="clock">12:00 PM</div>
+    <div class="gps"><div class="dot"></div><span id="gps">GPS...</span></div>
+  </div>
+  <div class="right">
+    <div class="tabs">
+      <div class="tab active" onclick="go(0)">Dash</div>
+      <div class="tab" onclick="go(1)">Anghami</div>
+      <div class="tab" onclick="go(2)">Map+Dash</div>
+      <div class="tab" onclick="Android.openMaps()">G-Maps ↗</div>
+    </div>
+    <button class="pill-btn" id="themeBtn" onclick="Android.nextTheme()">🎨 Sporty</button>
+    <button class="pill-btn" id="dnBtn" onclick="Android.toggleDayNight()">🌙</button>
+  </div>
+<script>
+  function go(p) {
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === p));
+    Android.setPage(p);
+  }
+  function syncTop(page, themeIdx, isNight, clock, gps) {
+    const names = ['Minimal', 'Sporty', 'Cards'];
+    const classes = ['minimal', 'sporty', 'cards'];
+    document.body.className = 'theme-' + classes[themeIdx] + ' ' + (isNight ? 'night' : 'day');
+    document.getElementById('themeBtn').innerText = '🎨 ' + names[themeIdx];
+    document.getElementById('dnBtn').innerText = isNight ? '🌙' : '☀️';
+    document.getElementById('clock').innerText = clock;
+    document.getElementById('gps').innerText = gps;
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === page));
+  }
+</script>
+</body>
+</html>

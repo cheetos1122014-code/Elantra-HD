@@ -5,31 +5,41 @@
     android:background="@drawable/bg_pill"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="6dp">
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="5dp">
 
     <ImageButton
         android:id="@+id/fltHome"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:background="@android:color/transparent"
         android:scaleType="centerInside"
         android:src="@mipmap/ic_launcher" />
 
     <ImageButton
         android:id="@+id/fltMaps"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="8dp"
         android:background="@android:color/transparent"
         android:scaleType="centerInside"
         android:src="@android:drawable/ic_dialog_map" />
 
     <ImageButton
         android:id="@+id/fltDidi"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="8dp"
         android:background="@android:color/transparent"
         android:scaleType="centerInside"
         android:src="@android:drawable/ic_menu_directions" />
+
+    <ImageButton
+        android:id="@+id/fltAnghami"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="8dp"
+        android:background="@android:color/transparent"
+        android:scaleType="centerInside"
+        android:src="@android:drawable/ic_media_play" />
 </LinearLayout>

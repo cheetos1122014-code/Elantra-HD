@@ -45,8 +45,8 @@ class FloatingOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 20
-            y = 140
+            x = 18
+            y = 110
         }
 
         floatingView?.setOnTouchListener(object : View.OnTouchListener {
@@ -54,6 +54,7 @@ class FloatingOverlayService : Service() {
             private var initY = 0
             private var touchX = 0f
             private var touchY = 0f
+            private var moved = false
 
             override fun onTouch(v: View?, event: MotionEvent): Boolean {
                 when (event.action) {
@@ -62,13 +63,17 @@ class FloatingOverlayService : Service() {
                         initY = params.y
                         touchX = event.rawX
                         touchY = event.rawY
+                        moved = false
                         return false
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        params.x = initX + (event.rawX - touchX).toInt()
-                        params.y = initY + (event.rawY - touchY).toInt()
+                        val dx = (event.rawX - touchX).toInt()
+                        val dy = (event.rawY - touchY).toInt()
+                        if (kotlin.math.abs(dx) > 6 || kotlin.math.abs(dy) > 6) moved = true
+                        params.x = initX + dx
+                        params.y = initY + dy
                         windowManager?.updateViewLayout(floatingView, params)
-                        return true
+                        return moved
                     }
                 }
                 return false
@@ -89,6 +94,10 @@ class FloatingOverlayService : Service() {
         val didiBtn = floatingView?.findViewById<ImageButton>(R.id.fltDidi)
         AppHelper.getAppIcon(this, AppHelper.didiPackage(this))?.let { didiBtn?.setImageDrawable(it) }
         didiBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.didiPackage(this)) }
+
+        val angBtn = floatingView?.findViewById<ImageButton>(R.id.fltAnghami)
+        AppHelper.getAppIcon(this, AppHelper.anghamiPackage(this))?.let { angBtn?.setImageDrawable(it) }
+        angBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.anghamiPackage(this)) }
 
         windowManager?.addView(floatingView, params)
     }
