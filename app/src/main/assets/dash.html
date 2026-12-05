@@ -296,6 +296,20 @@
   body.theme-minimal .app-btn.btn-ang { background: #2e1065; }
   body.theme-minimal .app-btn.btn-ang span { color: #ffffff; }
 
+
+  /* ANGHAMI PLAYLISTS ROW */
+  .playlists-wrap {
+    margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .pl-btn {
+    height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--pill); color: var(--text); font-size: 14px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  body.theme-sporty .pl-btn { border-color: rgba(168, 85, 247, 0.55); box-shadow: 0 0 10px rgba(168, 85, 247, 0.16); }
+  body.theme-cards .pl-btn { border-radius: 999px; }
+  .pl-add { border-style: dashed; color: var(--accent); }
+
 </style>
 </head>
 <body class="theme-sporty night">
@@ -362,7 +376,7 @@
           <button class="big-play" id="playBig" onclick="Android.playPause()">▶</button>
           <button class="big-btn" onclick="Android.next()">⏭</button>
         </div>
-        <button class="open-ang-btn" onclick="Android.openAnghami()">Open Anghami App (Playlists)</button>
+        <div class="playlists-wrap" id="playlistsWrap"></div>
       </div>
     </div>
   </div>
@@ -505,6 +519,20 @@
       document.getElementById('bgBlur').style.backgroundImage = `url('${artB64}')`;
     }
   }
+
+  function renderPlaylists(jsonStr) {
+    let list = [];
+    try { list = JSON.parse(jsonStr); } catch(e) {}
+    const wrap = document.getElementById('playlistsWrap');
+    let out = '';
+    list.forEach((item, idx) => {
+      out += `<button class="pl-btn" onclick="Android.openPlaylist('${item.url.replace(/'/g, "\\'")}')">🎵 ${item.name}</button>`;
+    });
+    out += `<button class="pl-btn" onclick="Android.openAnghami()">Open App</button>`;
+    out += `<button class="pl-btn pl-add" onclick="Android.promptAddPlaylist()">+ Add</button>`;
+    wrap.innerHTML = out;
+  }
+
 </script>
 </body>
 </html>

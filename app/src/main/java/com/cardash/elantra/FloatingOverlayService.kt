@@ -1,6 +1,7 @@
 package com.cardash.elantra
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
@@ -12,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
+import kotlin.math.abs
 
 class FloatingOverlayService : Service() {
 
@@ -27,6 +29,7 @@ class FloatingOverlayService : Service() {
             return
         }
 
+        val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         floatingView = LayoutInflater.from(this).inflate(R.layout.floating_bubble, null)
 
@@ -45,18 +48,18 @@ class FloatingOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 18
-            y = 110
+            x = prefs.getInt("flt_x", 18)
+            y = prefs.getInt("flt_y", 110)
         }
 
-        floatingView?.setOnTouchListener(object : View.OnTouchListener {
-            private var initX = 0
-            private var initY = 0
-            private var touchX = 0f
-            private var touchY = 0f
-            private var moved = false
+        fun attachDragAndClick(view: View, onClick: (() -> Unit)? = null) {
+            var initX = 0
+            var initY = 0
+            var touchX = 0f
+            var touchY = 0f
+            var moved = false
 
-            override fun onTouch(v: View?, event: MotionEvent): Boolean {
+            view.setOnTouchListener { _, event ->
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
                         initX = params.x
@@ -64,40 +67,55 @@ class FloatingOverlayService : Service() {
                         touchX = event.rawX
                         touchY = event.rawY
                         moved = false
-                        return false
+                        true
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val dx = (event.rawX - touchX).toInt()
                         val dy = (event.rawY - touchY).toInt()
-                        if (kotlin.math.abs(dx) > 6 || kotlin.math.abs(dy) > 6) moved = true
-                        params.x = initX + dx
-                        params.y = initY + dy
-                        windowManager?.updateViewLayout(floatingView, params)
-                        return moved
+                        if (abs(dx) > 8 || abs(dy) > 8) moved = true
+                        if (moved) {
+                            params.x = initX + dx
+                            params.y = initY + dy
+                            try { windowManager?.updateViewLayout(floatingView, params) } catch (_: Exception) {}
+                        }
+                        true
                     }
+                    MotionEvent.ACTION_UP -> {
+                        if (moved) {
+                            prefs.edit().putInt("flt_x", params.x).putInt("flt_y", params.y).apply()
+                        } else {
+                            onClick?.invoke()
+                        }
+                        true
+                    }
+                    else -> false
                 }
-                return false
             }
-        })
-
-        floatingView?.findViewById<ImageButton>(R.id.fltHome)?.setOnClickListener {
-            val i = Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            }
-            startActivity(i)
         }
 
-        val mapsBtn = floatingView?.findViewById<ImageButton>(R.id.fltMaps)
-        AppHelper.getAppIcon(this, AppHelper.mapsPackage(this))?.let { mapsBtn?.setImageDrawable(it) }
-        mapsBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.mapsPackage(this)) }
+        floatingView?.let { root ->
+            attachDragAndClick(root, null)
 
-        val didiBtn = floatingView?.findViewById<ImageButton>(R.id.fltDidi)
-        AppHelper.getAppIcon(this, AppHelper.didiPackage(this))?.let { didiBtn?.setImageDrawable(it) }
-        didiBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.didiPackage(this)) }
+            val homeBtn = root.findViewById<ImageButton>(R.id.fltHome)
+            attachDragAndClick(homeBtn) {
+                val i = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                }
+                startActivity(i)
+            }
 
-        val angBtn = floatingView?.findViewById<ImageButton>(R.id.fltAnghami)
-        AppHelper.getAppIcon(this, AppHelper.anghamiPackage(this))?.let { angBtn?.setImageDrawable(it) }
-        angBtn?.setOnClickListener { AppHelper.launchApp(this, AppHelper.anghamiPackage(this)) }
+            val mapsBtn = root.findViewById<ImageButton>(R.id.fltMaps)
+            AppHelper.getAppIcon(this, AppHelper.mapsPackage(this))?.let { mapsBtn.setImageDrawable(it) }
+            attachDragAndClick(mapsBtn) { AppHelper.launchApp(this, AppHelper.mapsPackage(this)) }
+
+            val didiBtn = root.findViewById<ImageButton>(R.id.fltDidi)
+            AppHelper.getAppIcon(this, AppHelper.didiPackage(this))?.let { didiBtn.setImageDrawable(it) }
+            attachDragAndClick(didiBtn) { AppHelper.launchApp(this, AppHelper.didiPackage(this)) }
+
+            val angBtn = root.findViewById<ImageButton>(R.id.fltAnghami)
+            AppHelper.getAppIcon(this, AppHelper.anghamiPackage(this))?.let { angBtn.setImageDrawable(it) }
+            attachDragAndClick(angBtn) { AppHelper.launchApp(this, AppHelper.anghamiPackage(this)) }
+        }
 
         windowManager?.addView(floatingView, params)
     }

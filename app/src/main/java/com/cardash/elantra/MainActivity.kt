@@ -1,6 +1,9 @@
 package com.cardash.elantra
 
 import android.Manifest
+import android.app.AlertDialog
+import android.widget.EditText
+import org.json.JSONArray
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -141,6 +144,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     "setAppIcons(${JSONObject.quote(mapsIco)}, ${JSONObject.quote(didiIco)}, ${JSONObject.quote(angIco)})",
                     null
                 )
+                pushPlaylistsToWeb()
                 pushStateToWeb()
             }
         }
@@ -194,6 +198,26 @@ class MainActivity : AppCompatActivity(), LocationListener {
         } else {
             osmMap.overlayManager.tilesOverlay.setColorFilter(null)
         }
+    }
+
+
+    private fun getPlaylistsJson(): String {
+        val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
+        val saved = prefs.getString("anghami_playlists", null)
+        if (!saved.isNullOrEmpty()) return saved
+        val defaults = JSONArray().apply {
+            put(JSONObject().put("name", "music").put("url", "https://open.anghami.com/4t3n9vcLB8b"))
+            put(JSONObject().put("name", "test").put("url", "https://open.anghami.com/OrZFOieLB8b"))
+            put(JSONObject().put("name", "ALX").put("url", "https://open.anghami.com/JSbdUsfLB8b"))
+            put(JSONObject().put("name", "90's").put("url", "https://open.anghami.com/IkruWfhLB8b"))
+        }
+        return defaults.toString()
+    }
+
+    private fun pushPlaylistsToWeb() {
+        if (!webReady) return
+        val json = getPlaylistsJson()
+        webView.evaluateJavascript("renderPlaylists(${JSONObject.quote(json)})", null)
     }
 
     private fun pushStateToWeb() {
@@ -296,14 +320,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         if (location.provider == LocationManager.GPS_PROVIDER) {
-            gpsLabel = "GPS Connected"
-            val speedKmh = (location.speed * 3.6f).toInt()
-            currentSpeedKmh = if (speedKmh < 2) 0 else speedKmh
-            lastLocation?.let { prev ->
-                if (prev.provider == LocationManager.GPS_PROVIDER) {
-                    val dist = prev.distanceTo(location).toDouble()
-                    if (dist in 3.0..200.0 && location.speed > 0.5f) tripMeters += dist
+            val accurate = !location.hasAccuracy() || location.accuracy <= 22f
+            gpsLabel = if (accurate) "GPS Connected" else "GPS Weak..."
+            if (accurate) {
+                val speedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt() else 0
+                currentSpeedKmh = if (speedKmh < 4) 0 else speedKmh
+                lastLocation?.let { prev ->
+                    val prevAcc = !prev.hasAccuracy() || prev.accuracy <= 22f
+                    if (prev.provider == LocationManager.GPS_PROVIDER && prevAcc) {
+                        val dist = prev.distanceTo(location).toDouble()
+                        if (dist in 4.0..120.0 && location.hasSpeed() && location.speed >= 1.2f) {
+                            tripMeters += dist
+                        }
+                    }
                 }
+            } else {
+                currentSpeedKmh = 0
             }
         }
         lastLocation = location
@@ -396,6 +428,60 @@ class MainActivity : AppCompatActivity(), LocationListener {
                 if (!AppHelper.launchApp(this@MainActivity, AppHelper.didiPackage(this@MainActivity))) {
                     Toast.makeText(this@MainActivity, "DiDi not installed", Toast.LENGTH_SHORT).show()
                 }
+            }
+        }
+
+
+        @JavascriptInterface
+        fun openPlaylist(url: String) {
+            runOnUiThread {
+                try {
+                    val angPkg = AppHelper.anghamiPackage(this@MainActivity)
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        if (angPkg != null) setPackage(angPkg)
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Could not open playlist", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun promptAddPlaylist() {
+            runOnUiThread {
+                val layout = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(48, 24, 48, 12)
+                }
+                val etName = EditText(this@MainActivity).apply { hint = "Playlist Name (e.g. Chill)" }
+                val etUrl = EditText(this@MainActivity).apply { hint = "https://open.anghami.com/..." }
+                layout.addView(etName)
+                layout.addView(etUrl)
+
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Add Anghami Playlist")
+                    .setView(layout)
+                    .setPositiveButton("Save") { _, _ ->
+                        val name = etName.text.toString().trim()
+                        val url = etUrl.text.toString().trim()
+                        if (name.isNotEmpty() && url.isNotEmpty()) {
+                            val arr = JSONArray(getPlaylistsJson())
+                            arr.put(JSONObject().put("name", name).put("url", url))
+                            getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE).edit()
+                                .putString("anghami_playlists", arr.toString()).apply()
+                            pushPlaylistsToWeb()
+                        }
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
             }
         }
 
