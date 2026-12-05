@@ -158,6 +158,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
     override fun onResume() {
         super.onResume()
         enableFullScreen()
+        val tbParams = topBarWeb.layoutParams
+        val dp = if (isInMultiWindowMode) 34 else 44
+        tbParams.height = (dp * resources.displayMetrics.density).toInt()
+        topBarWeb.layoutParams = tbParams
         osmMap.onResume()
         startLocationUpdates()
         // Hide floating bubble while inside Elantra HD
