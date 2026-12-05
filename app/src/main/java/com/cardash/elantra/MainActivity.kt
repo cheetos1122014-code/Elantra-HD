@@ -157,15 +157,29 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onResume() {
         super.onResume()
-        enableFullScreen()
-        val tbParams = topBarWeb.layoutParams
-        val dp = if (isInMultiWindowMode) 34 else 44
-        tbParams.height = (dp * resources.displayMetrics.density).toInt()
-        topBarWeb.layoutParams = tbParams
+        updateWindowModeUI(isInMultiWindowMode)
         osmMap.onResume()
         startLocationUpdates()
         // Hide floating bubble while inside Elantra HD
         stopService(Intent(this, FloatingOverlayService::class.java))
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        updateWindowModeUI(isInMultiWindowMode)
+    }
+
+    private fun updateWindowModeUI(inSplit: Boolean) {
+        if (inSplit) {
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+            WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.statusBars())
+        } else {
+            enableFullScreen()
+        }
+        val tbParams = topBarWeb.layoutParams
+        val dp = if (inSplit) 32 else 44
+        tbParams.height = (dp * resources.displayMetrics.density).toInt()
+        topBarWeb.layoutParams = tbParams
     }
 
     override fun onPause() {

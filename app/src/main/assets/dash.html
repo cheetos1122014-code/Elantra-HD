@@ -559,6 +559,29 @@
     .split-apps { height: 34px !important; }
   }
 
+
+  /* ==================== V15 ELANTRA 3D BG IN ALL THEMES (DAY & NIGHT) ==================== */
+  body.night {
+    background: #050811 url('file:///android_asset/elantra_road.jpg') center/cover no-repeat fixed !important;
+  }
+  body.day {
+    background: linear-gradient(rgba(255,255,255,0.28), rgba(255,255,255,0.28)),
+                url('file:///android_asset/elantra_road.jpg') center/cover no-repeat fixed !important;
+  }
+  body.theme-sporty.night, body.theme-cards.night, body.theme-minimal.night {
+    --card: linear-gradient(155deg, rgba(10, 18, 32, 0.66), rgba(5, 9, 18, 0.74));
+  }
+  body.theme-sporty.day, body.theme-cards.day, body.theme-minimal.day {
+    --card: rgba(255, 255, 255, 0.78);
+  }
+  body.theme-sporty.day .app-btn,
+  body.theme-cards.day .app-btn {
+    background: rgba(255, 255, 255, 0.88);
+  }
+  body.theme-cards.night .app-btn {
+    background: rgba(25, 36, 56, 0.85);
+  }
+
 </style>
 </head>
 <body class="theme-sporty night">
