@@ -178,6 +178,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         handler.removeCallbacks(ticker)
         locationManager.removeUpdates(this)
         stopService(Intent(this, FloatingOverlayService::class.java))
+        QuranRadioPlayer.stop()
     }
 
     private fun applyThemeColors() {
@@ -232,9 +233,14 @@ class MainActivity : AppCompatActivity(), LocationListener {
             val trip = String.format(Locale.US, "%.1f km", tripMeters / 1000.0)
             val track = MediaNotificationListener.fetchCurrentTrack(this)
             val artB64 = bitmapToBase64(track.albumArt)
+            val qState = when {
+                QuranRadioPlayer.isPlaying -> 2
+                QuranRadioPlayer.isLoading -> 1
+                else -> 0
+            }
             val js = "updateState($currentSpeedKmh, ${JSONObject.quote(trip)}, " +
                 "${JSONObject.quote(track.title)}, ${JSONObject.quote(track.artist)}, " +
-                "${track.isPlaying}, ${JSONObject.quote(artB64)})"
+                "${track.isPlaying}, ${JSONObject.quote(artB64)}, $qState)"
             webView.evaluateJavascript(js, null)
         }
     }
@@ -482,6 +488,14 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
+            }
+        }
+
+
+        @JavascriptInterface
+        fun toggleQuranRadio() {
+            runOnUiThread {
+                QuranRadioPlayer.toggle { pushStateToWeb() }
             }
         }
 

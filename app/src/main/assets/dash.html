@@ -310,14 +310,193 @@
   body.theme-cards .pl-btn { border-radius: 999px; }
   .pl-add { border-style: dashed; color: var(--accent); }
 
+
+  /* ==================== RESPONSIVE SPLIT-SCREEN MODE ==================== */
+  @media (max-width: 520px) {
+    .main { padding: 4px 8px 8px 8px; }
+    #page-dash { flex-direction: column; gap: 8px; }
+    .dash-left {
+      flex: 0.72 !important; flex-direction: row !important;
+      justify-content: space-around !important; padding: 8px 12px !important;
+    }
+    .gauge-wrap { width: 108px !important; height: 108px !important; }
+    .speed-num { font-size: 36px !important; }
+    body.theme-minimal .speed-num { font-size: 54px !important; }
+    body.theme-minimal .gauge-wrap { height: 74px !important; }
+    .trip-row { margin-top: 0 !important; padding: 8px 12px !important; flex-direction: column !important; gap: 4px !important; text-align: center; }
+    .trip-val { font-size: 20px !important; }
+
+    .dash-right { flex: 1.35; gap: 8px; }
+    .music-card { flex: 1.25; padding: 10px 12px; }
+    .album-art { width: 46px; height: 46px; border-radius: 10px; }
+    .track-title { font-size: 16px; }
+    .track-artist { font-size: 12px; }
+    .ctrl-btn { width: 46px; height: 38px; font-size: 16px; }
+    .ctrl-play { width: 58px; height: 40px; font-size: 18px; }
+
+    .apps-row { flex: 0.6; gap: 6px; }
+    .app-btn { padding: 0 6px; gap: 6px; border-radius: 14px; }
+    .app-btn svg.app-svg { width: 24px !important; height: 24px !important; }
+    .app-btn span { font-size: 13px !important; }
+
+    /* Anghami Full in Split-Screen */
+    .music-full-card { flex-direction: column; padding: 12px; gap: 10px; text-align: center; }
+    .big-art { width: 105px; height: 105px; }
+    .big-title { font-size: 20px; }
+    .big-artist { font-size: 13px; }
+    .big-eq { margin: 6px auto 0 auto; height: 22px; }
+    .big-controls { justify-content: center; margin-top: 8px; gap: 12px; }
+    .big-btn { width: 52px; height: 42px; font-size: 20px; }
+    .big-play { width: 64px; height: 46px; font-size: 22px; }
+    .playlists-wrap { justify-content: center; margin-top: 8px; gap: 6px; }
+    .pl-btn { height: 32px; padding: 0 10px; font-size: 12px; }
+  }
+
+
+  /* ==================== V10 ANGHAMI FULL-BLEED BLUR + 3-COL LAYOUT ==================== */
+  #page-music { padding: 6px 14px 12px 14px; }
+  .music-full-card {
+    width: 100%; height: 100%; border-radius: var(--radius); border: 1.5px solid var(--border);
+    position: relative; overflow: hidden; display: flex; align-items: center; gap: 20px; padding: 14px 20px;
+    background: var(--card); box-shadow: var(--glow);
+  }
+  .bg-blur {
+    position: absolute; inset: -30px; background-size: cover; background-position: center;
+    filter: blur(24px) brightness(0.42) saturate(1.35); z-index: 0; opacity: 0.95;
+    transition: background-image 0.4s ease;
+  }
+  body.day .bg-blur { filter: blur(26px) brightness(0.88) saturate(1.2); opacity: 0.35; }
+  body.theme-minimal .bg-blur { display: block; opacity: 0.25; }
+
+  .big-art {
+    width: 190px; height: 190px; border-radius: 20px; object-fit: cover;
+    z-index: 1; box-shadow: 0 12px 32px rgba(0,0,0,0.55); flex-shrink: 0; background: var(--pill);
+  }
+  .music-full-center {
+    flex: 1.15; z-index: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center;
+  }
+  .big-title { font-size: 26px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .big-artist { font-size: 15px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .big-eq { height: 26px; gap: 5px; margin-top: 10px; }
+  .big-eq span { width: 5px; min-height: 6px; }
+  .big-eq.playing span { animation: eqBig 0.65s infinite ease-in-out alternate; }
+  .big-controls { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .big-btn {
+    width: 58px; height: 50px; border-radius: 16px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.10); color: var(--text); font-size: 22px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .big-play {
+    width: 72px; height: 54px; border-radius: 999px; border: none;
+    background: #a855f7; color: #fff; font-size: 24px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .ang-actions-row { display: flex; gap: 8px; margin-top: 12px; }
+  .ang-act-btn {
+    height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.10); color: var(--text); font-size: 13px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+  }
+  .ang-act-btn.add { border-style: dashed; color: var(--accent); }
+
+  /* Right Vertical Playlists Column */
+  .playlists-col {
+    width: 175px; height: 100%; z-index: 1; flex-shrink: 0;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    overflow-y: auto; padding: 4px 0;
+  }
+  .pl-col-btn {
+    width: 100%; min-height: 44px; padding: 0 14px; border-radius: 14px;
+    border: 1.5px solid var(--border); background: rgba(15, 23, 42, 0.55);
+    color: var(--text); font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  body.day .pl-col-btn { background: rgba(255, 255, 255, 0.85); }
+  body.theme-sporty .pl-col-btn { border-color: rgba(168, 85, 247, 0.65); }
+  body.theme-cards .pl-col-btn { border-radius: 999px; }
+
+  @media (max-width: 520px) {
+    .music-full-card { flex-direction: column; padding: 10px; gap: 8px; }
+    .big-art { width: 88px; height: 88px; }
+    .music-full-center { align-items: center; text-align: center; flex: unset; width: 100%; }
+    .big-title { font-size: 18px; max-width: 100%; }
+    .big-controls { margin-top: 8px; }
+    .ang-actions-row { justify-content: center; margin-top: 8px; }
+    .playlists-col {
+      width: 100%; height: auto; flex-direction: row; flex-wrap: wrap;
+      justify-content: center; gap: 6px;
+    }
+    .pl-col-btn { width: auto; min-height: 34px; font-size: 12px; padding: 0 10px; }
+  }
+
+
+  /* ==================== V11 3D ELANTRA SPORTY + NEEDLE + QURAN RADIO ==================== */
+  body.theme-sporty.night {
+    --bg: #050811 url('file:///android_asset/elantra_road.jpg') center/cover no-repeat;
+    --card: linear-gradient(155deg, rgba(10, 18, 32, 0.72), rgba(5, 9, 18, 0.80));
+  }
+  .hyundai-bar {
+    display: none; align-items: center; justify-content: space-between;
+    width: 100%; padding: 0 6px 6px 6px;
+  }
+  body.theme-sporty .hyundai-bar { display: flex; }
+  .days-strip { display: flex; gap: 5px; font-size: 9px; font-weight: 800; letter-spacing: 0.4px; color: var(--sub); }
+  .days-strip span.today { color: var(--accent2); text-shadow: 0 0 8px rgba(255,145,0,0.7); }
+
+  /* Real moving speedometer needle in Sporty */
+  .needle-wrap {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 3; transition: transform 0.35s ease-out;
+  }
+  body.theme-sporty .needle-wrap { display: flex; }
+  .needle {
+    width: 3.5px; height: 78px; background: linear-gradient(to top, transparent 48%, #ff3b30 50%, #ff9100 100%);
+    border-radius: 4px; box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
+  }
+
+  /* Side edge vertical equalizer bars */
+  .edge-eq {
+    position: fixed; top: 18%; bottom: 18%; width: 6px; display: none;
+    flex-direction: column; justify-content: space-evenly; z-index: 0; pointer-events: none;
+  }
+  .edge-eq.left { left: 4px; }
+  .edge-eq.right { right: 4px; }
+  body.theme-sporty .edge-eq { display: flex; }
+  .edge-eq span { width: 100%; height: 8px; border-radius: 3px; background: rgba(0,229,255,0.28); transition: 0.2s; }
+  .edge-eq.playing span { animation: edgePulse 0.6s infinite alternate ease-in-out; background: #00e5ff; box-shadow: 0 0 6px #00e5ff; }
+  .edge-eq.playing span:nth-child(even) { animation-delay: 0.2s; background: #ff9100; box-shadow: 0 0 6px #ff9100; }
+  @keyframes edgePulse { 0% { opacity: 0.25; transform: scaleX(0.6); } 100% { opacity: 1; transform: scaleX(1.2); } }
+
+  /* Quran Radio Live Button */
+  .quran-btn {
+    height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #10b981;
+    background: rgba(16, 185, 129, 0.14); color: var(--text); font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .quran-btn.live {
+    background: #10b981; color: #000; box-shadow: 0 0 14px rgba(16,185,129,0.55);
+  }
+
 </style>
 </head>
 <body class="theme-sporty night">
 
+  <div class="edge-eq left" id="edgeL"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="edge-eq right" id="edgeR"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+
   <!-- PAGE 0: DASHBOARD -->
   <div class="main active" id="page-dash">
     <div class="card dash-left">
+      <div class="hyundai-bar">
+        <svg width="28" height="16" viewBox="0 0 100 52"><ellipse cx="50" cy="26" rx="46" ry="22" fill="none" stroke="currentColor" stroke-width="5"/><path d="M26 40 L36 12 L44 12 L38 26 L62 22 L68 12 L76 12 L64 40 L56 40 L61 28 L37 32 L34 40 Z" fill="currentColor"/></svg>
+        <div class="days-strip" id="daysStrip">
+          <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+        </div>
+      </div>
       <div class="gauge-wrap">
+        <div class="needle-wrap" id="needleWrap" style="transform: rotate(-135deg)"><div class="needle"></div></div>
         <svg class="gauge-svg" viewBox="0 0 200 200" id="svgMain"></svg>
         <div class="gauge-center">
           <div class="speed-num" id="speedVal">0</div>
@@ -346,10 +525,13 @@
             <div class="track-artist" id="artistDash">Tap ▶ or Anghami icon</div>
           </div>
         </div>
-        <div class="controls">
-          <button class="ctrl-btn" onclick="Android.prev()">⏮</button>
-          <button class="ctrl-play" id="playDash" onclick="Android.playPause()">▶</button>
-          <button class="ctrl-btn" onclick="Android.next()">⏭</button>
+        <div class="controls" style="justify-content: space-between; gap: 8px;">
+          <div style="display:flex; gap:8px;">
+            <button class="ctrl-btn" onclick="Android.prev()">⏮</button>
+            <button class="ctrl-play" id="playDash" onclick="Android.playPause()">▶</button>
+            <button class="ctrl-btn" onclick="Android.next()">⏭</button>
+          </div>
+          <button class="quran-btn" id="quranBtn" onclick="Android.toggleQuranRadio()">📻 إذاعة القرآن</button>
         </div>
       </div>
 
@@ -366,7 +548,7 @@
     <div class="music-full-card">
       <div class="bg-blur" id="bgBlur"></div>
       <img class="big-art" id="artBig" src="" />
-      <div class="music-full-right">
+      <div class="music-full-center">
         <div class="app-badge">ANGHAMI PLAYER</div>
         <div class="big-title" id="titleBig">Ready to Play</div>
         <div class="big-artist" id="artistBig">Tap ▶ to start</div>
@@ -376,8 +558,12 @@
           <button class="big-play" id="playBig" onclick="Android.playPause()">▶</button>
           <button class="big-btn" onclick="Android.next()">⏭</button>
         </div>
-        <div class="playlists-wrap" id="playlistsWrap"></div>
+        <div class="ang-actions-row">
+          <button class="ang-act-btn" onclick="Android.openAnghami()">Open App</button>
+          <button class="ang-act-btn add" onclick="Android.promptAddPlaylist()">+ Add</button>
+        </div>
       </div>
+      <div class="playlists-col" id="playlistsWrap"></div>
     </div>
   </div>
 
@@ -492,7 +678,7 @@
     if (angB64)  { document.getElementById('icoAng1').src = angB64;  document.getElementById('icoAng2').src = angB64; }
   }
 
-  function updateState(speed, trip, title, artist, playing, artB64) {
+  function updateState(speed, trip, title, artist, playing, artB64, qState) {
     document.getElementById('speedVal').innerText = speed;
     document.getElementById('speedSplit').innerText = speed;
     document.getElementById('tripVal').innerText = trip;
@@ -510,6 +696,24 @@
     });
     document.getElementById('artBig').classList.toggle('spinning', playing);
 
+    const deg = -135 + Math.min(1, speed / 180) * 270;
+    const nw = document.getElementById('needleWrap');
+    if (nw) nw.style.transform = `rotate(${deg}deg)`;
+
+    const activeAudio = playing || (qState === 2);
+    document.getElementById('edgeL').classList.toggle('playing', activeAudio);
+    document.getElementById('edgeR').classList.toggle('playing', activeAudio);
+
+    const qb = document.getElementById('quranBtn');
+    if (qb) {
+      qb.classList.toggle('live', qState === 2);
+      qb.innerText = qState === 2 ? '🔴 القرآن لايف' : (qState === 1 ? '⏳ جاري الاتصال...' : '📻 إذاعة القرآن');
+    }
+
+    const dIdx = new Date().getDay();
+    document.querySelectorAll('#daysStrip span').forEach((sp, i) => sp.classList.toggle('today', i === dIdx));
+
+
     if (artB64) {
       ['artDash', 'artBig', 'artSplit'].forEach(id => {
         const img = document.getElementById(id);
@@ -525,14 +729,10 @@
     try { list = JSON.parse(jsonStr); } catch(e) {}
     const wrap = document.getElementById('playlistsWrap');
     let out = '';
-    list.forEach((item, idx) => {
-      out += `<button class="pl-btn" onclick="Android.openPlaylist('${item.url.replace(/'/g, "\\'")}')">🎵 ${item.name}</button>`;
+    list.forEach(item => {
+      out += `<button class="pl-col-btn" onclick="Android.openPlaylist('${item.url.replace(/'/g, "\\'")}')">🎵 <span>${item.name}</span></button>`;
     });
-    out += `<button class="pl-btn" onclick="Android.openAnghami()">Open App</button>`;
-    out += `<button class="pl-btn pl-add" onclick="Android.promptAddPlaylist()">+ Add</button>`;
     wrap.innerHTML = out;
-  }
-
-</script>
+  }</script>
 </body>
 </html>

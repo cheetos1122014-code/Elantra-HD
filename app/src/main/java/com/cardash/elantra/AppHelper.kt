@@ -40,6 +40,9 @@ object AppHelper {
         if (pkg == null) return false
         val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (context is android.app.Activity && context.isInMultiWindowMode) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+        }
         context.startActivity(intent)
         return true
     }
