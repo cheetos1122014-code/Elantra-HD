@@ -177,8 +177,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
         super.onDestroy()
         handler.removeCallbacks(ticker)
         locationManager.removeUpdates(this)
-        stopService(Intent(this, FloatingOverlayService::class.java))
         QuranRadioPlayer.stop()
+        stopService(Intent(this, FloatingOverlayService::class.java))
     }
 
     private fun applyThemeColors() {
@@ -495,7 +495,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         @JavascriptInterface
         fun toggleQuranRadio() {
             runOnUiThread {
-                QuranRadioPlayer.toggle { pushStateToWeb() }
+                QuranRadioPlayer.toggle(this@MainActivity) { pushStateToWeb() }
             }
         }
 

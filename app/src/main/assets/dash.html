@@ -478,6 +478,47 @@
     background: #10b981; color: #000; box-shadow: 0 0 14px rgba(16,185,129,0.55);
   }
 
+
+  /* ==================== V12 COMPACT SPLIT-SCREEN FIX ==================== */
+  @media (max-width: 540px) {
+    .main { padding: 3px 6px 6px 6px !important; }
+    #page-dash { flex-direction: column !important; gap: 6px !important; }
+    .hyundai-bar { display: none !important; }
+    .dash-left {
+      flex: 0.62 !important; flex-direction: row !important;
+      justify-content: space-around !important; padding: 4px 10px !important;
+    }
+    .gauge-wrap { width: 96px !important; height: 96px !important; }
+    .needle { height: 40px !important; }
+    .speed-num { font-size: 38px !important; }
+    body.theme-minimal .speed-num { font-size: 52px !important; }
+    body.theme-minimal .gauge-wrap { height: 68px !important; }
+    .trip-row { margin-top: 0 !important; padding: 6px 10px !important; flex-direction: row !important; gap: 8px !important; }
+    .trip-val { font-size: 18px !important; }
+
+    .dash-right { flex: 1.38 !important; gap: 6px !important; }
+    .music-card { flex: 1.15 !important; padding: 8px 10px !important; }
+    .album-art { width: 42px !important; height: 42px !important; }
+    .track-title { font-size: 15px !important; }
+    .ctrl-btn { width: 40px !important; height: 34px !important; font-size: 15px !important; }
+    .ctrl-play { width: 48px !important; height: 36px !important; font-size: 16px !important; }
+    .quran-btn { height: 34px !important; padding: 0 8px !important; font-size: 11px !important; }
+
+    .apps-row { flex: 0.52 !important; gap: 6px !important; min-height: 40px !important; }
+    .app-btn { padding: 0 4px !important; gap: 5px !important; border-radius: 12px !important; }
+    .app-btn svg.app-svg { width: 22px !important; height: 22px !important; }
+    .app-btn span { font-size: 12px !important; }
+
+    /* Split Map+Dash in narrow split screen */
+    #page-split { gap: 5px !important; padding: 2px 6px 6px 6px !important; }
+    .split-top { flex: 0.85 !important; padding: 4px 8px !important; }
+    .mini-gauge-wrap { width: 88px !important; height: 88px !important; }
+    .mini-speed { font-size: 30px !important; }
+    .split-trip-num { font-size: 20px !important; }
+    .split-music { flex: 0.85 !important; padding: 6px 8px !important; }
+    .split-apps { flex: 0.5 !important; min-height: 36px !important; }
+  }
+
 </style>
 </head>
 <body class="theme-sporty night">

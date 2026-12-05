@@ -1,33 +1,64 @@
 package com.cardash.elantra
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 
 object QuranRadioPlayer {
-    private const val STREAM_URL = "https://stream.radiojar.com/8s5u5tpdtwzuv"
+    private val STREAMS = listOf(
+        "https://n0e.radiojar.com/8s5u5tpdtwzuv",
+        "http://stream.radiojar.com/8s5u5tpdtwzuv",
+        "https://stream.radiojar.com/8s5u5tpdtwzuv",
+        "https://qurango.net/radio/tarateel"
+    )
     private var player: MediaPlayer? = null
+    private var streamIdx = 0
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var timeoutRunnable: Runnable? = null
+
     @Volatile var isPlaying: Boolean = false
         private set
     @Volatile var isLoading: Boolean = false
         private set
 
-    fun toggle(onStateChanged: () -> Unit) {
+    fun toggle(context: Context, onStateChanged: () -> Unit) {
         if (isPlaying || isLoading) {
             stop()
             onStateChanged()
         } else {
-            start(onStateChanged)
+            streamIdx = 0
+            start(context.applicationContext, onStateChanged)
         }
     }
 
-    fun start(onStateChanged: () -> Unit) {
-        stop()
+    private fun start(context: Context, onStateChanged: () -> Unit) {
+        releaseOnly()
+        if (streamIdx >= STREAMS.size) {
+            isLoading = false
+            isPlaying = false
+            onStateChanged()
+            return
+        }
         isLoading = true
         onStateChanged()
+
+        val url = STREAMS[streamIdx]
         val mp = MediaPlayer()
         player = mp
+
+        timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        val tr = Runnable {
+            if (isLoading && !isPlaying) {
+                streamIdx++
+                start(context, onStateChanged)
+            }
+        }
+        timeoutRunnable = tr
+        mainHandler.postDelayed(tr, 7000)
+
         try {
             mp.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -35,36 +66,45 @@ object QuranRadioPlayer {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .build()
             )
-            mp.setDataSource(STREAM_URL)
+            val headers = mapOf("User-Agent" to "Mozilla/5.0 (Android) CarDash/1.0")
+            mp.setDataSource(context, Uri.parse(url), headers)
             mp.setOnPreparedListener {
+                timeoutRunnable?.let { r -> mainHandler.removeCallbacks(r) }
                 isLoading = false
                 isPlaying = true
                 it.start()
-                Handler(Looper.getMainLooper()).post { onStateChanged() }
+                mainHandler.post { onStateChanged() }
             }
             mp.setOnErrorListener { _, _, _ ->
-                isLoading = false
-                isPlaying = false
-                Handler(Looper.getMainLooper()).post { onStateChanged() }
+                timeoutRunnable?.let { r -> mainHandler.removeCallbacks(r) }
+                if (isLoading) {
+                    streamIdx++
+                    mainHandler.post { start(context, onStateChanged) }
+                } else {
+                    isLoading = false
+                    isPlaying = false
+                    mainHandler.post { onStateChanged() }
+                }
                 true
             }
             mp.prepareAsync()
         } catch (_: Exception) {
-            isLoading = false
-            isPlaying = false
-            onStateChanged()
+            timeoutRunnable?.let { r -> mainHandler.removeCallbacks(r) }
+            streamIdx++
+            start(context, onStateChanged)
         }
+    }
+
+    private fun releaseOnly() {
+        timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        try { player?.stop() } catch (_: Exception) {}
+        try { player?.release() } catch (_: Exception) {}
+        player = null
     }
 
     fun stop() {
         isLoading = false
         isPlaying = false
-        try {
-            player?.stop()
-        } catch (_: Exception) {}
-        try {
-            player?.release()
-        } catch (_: Exception) {}
-        player = null
+        releaseOnly()
     }
 }
