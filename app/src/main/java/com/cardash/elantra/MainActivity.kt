@@ -45,7 +45,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.XYTileSource
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import android.graphics.Outline
 import android.view.ViewOutlineProvider
 import org.osmdroid.util.GeoPoint
@@ -222,27 +222,18 @@ class MainActivity : AppCompatActivity(), LocationListener {
             when (currentThemeIndex) { 0 -> "#FFFFFF"; 1 -> "#F8FAFC"; else -> "#E2E8F0" }
         }
         rootContainer.setBackgroundColor(Color.parseColor(bgHex))
-        osmMap.overlayManager.tilesOverlay.setColorFilter(null)
-        val tileSource = if (isNightMode) {
-            XYTileSource(
-                "CartoDark", 0, 19, 256, ".png",
-                arrayOf(
-                    "https://a.basemaps.cartocdn.com/dark_all/",
-                    "https://b.basemaps.cartocdn.com/dark_all/",
-                    "https://c.basemaps.cartocdn.com/dark_all/"
-                )
-            )
+        osmMap.setTileSource(TileSourceFactory.MAPNIK)
+        if (isNightMode) {
+            val inv = ColorMatrix(floatArrayOf(
+                -0.85f, 0f, 0f, 0f, 220f,
+                0f, -0.82f, 0f, 0f, 225f,
+                0f, 0f, -0.75f, 0f, 235f,
+                0f, 0f, 0f, 1f, 0f
+            ))
+            osmMap.overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(inv))
         } else {
-            XYTileSource(
-                "CartoVoyager", 0, 19, 256, ".png",
-                arrayOf(
-                    "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
-                    "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
-                    "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
-                )
-            )
+            osmMap.overlayManager.tilesOverlay.setColorFilter(null)
         }
-        osmMap.setTileSource(tileSource)
     }
 
 
@@ -344,6 +335,13 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
     }
 
+
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        startLocationUpdates()
+        startSpectrum()
+    }
 
     private fun startSpectrum() {
         if (spectrumHelper == null) {
