@@ -45,7 +45,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.XYTileSource
+import android.graphics.Outline
+import android.view.ViewOutlineProvider
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
@@ -73,6 +75,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private var carMarker: Marker? = null
     private var followCar = true
     private var firstGpsSkipped = false
+    private var spectrumHelper: AudioSpectrumHelper? = null
     private var topReady = false
     private var webReady = false
 
@@ -104,10 +107,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         topBarWeb = findViewById(R.id.topBarWeb)
         webView = findViewById(R.id.webView)
 
-        osmMap.setTileSource(TileSourceFactory.MAPNIK)
         osmMap.setMultiTouchControls(true)
-        osmMap.controller.setZoom(16.8)
+        osmMap.controller.setZoom(17.5)
         osmMap.controller.setCenter(GeoPoint(30.0131, 31.2089))
+        osmMap.clipToOutline = true
+        osmMap.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, outline: Outline) {
+                outline.setRoundRect(0, 0, v.width, v.height, 18f * resources.displayMetrics.density)
+            }
+        }
         applyThemeColors()
 
         findViewById<Button>(R.id.btnZoomIn).setOnClickListener { osmMap.controller.zoomIn() }
@@ -165,6 +173,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         updateWindowModeUI(isInMultiWindowMode)
         osmMap.onResume()
         startLocationUpdates()
+        startSpectrum()
         // Hide floating bubble while inside Elantra HD
         stopService(Intent(this, FloatingOverlayService::class.java))
     }
@@ -190,6 +199,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     override fun onPause() {
         super.onPause()
         osmMap.onPause()
+        spectrumHelper?.stop()
         // Show compact floating bubble whenever user leaves Elantra HD (Home, Maps, DiDi, Anghami)
         if (Settings.canDrawOverlays(this)) {
             startService(Intent(this, FloatingOverlayService::class.java))
@@ -201,6 +211,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         handler.removeCallbacks(ticker)
         locationManager.removeUpdates(this)
         QuranRadioPlayer.stop()
+        spectrumHelper?.stop()
         stopService(Intent(this, FloatingOverlayService::class.java))
     }
 
@@ -211,17 +222,27 @@ class MainActivity : AppCompatActivity(), LocationListener {
             when (currentThemeIndex) { 0 -> "#FFFFFF"; 1 -> "#F8FAFC"; else -> "#E2E8F0" }
         }
         rootContainer.setBackgroundColor(Color.parseColor(bgHex))
-        if (isNightMode) {
-            val inv = ColorMatrix(floatArrayOf(
-                -1f, 0f, 0f, 0f, 255f,
-                0f, -1f, 0f, 0f, 255f,
-                0f, 0f, -1f, 0f, 255f,
-                0f, 0f, 0f, 1f, 0f
-            ))
-            osmMap.overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(inv))
+        osmMap.overlayManager.tilesOverlay.setColorFilter(null)
+        val tileSource = if (isNightMode) {
+            XYTileSource(
+                "CartoDark", 0, 19, 256, ".png",
+                arrayOf(
+                    "https://a.basemaps.cartocdn.com/dark_all/",
+                    "https://b.basemaps.cartocdn.com/dark_all/",
+                    "https://c.basemaps.cartocdn.com/dark_all/"
+                )
+            )
         } else {
-            osmMap.overlayManager.tilesOverlay.setColorFilter(null)
+            XYTileSource(
+                "CartoVoyager", 0, 19, 256, ".png",
+                arrayOf(
+                    "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
+                    "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
+                    "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
+                )
+            )
         }
+        osmMap.setTileSource(tileSource)
     }
 
 
@@ -301,10 +322,18 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun checkAndRequestPermissions() {
+        val perms = mutableListOf<String>()
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 101)
+            perms.add(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            perms.add(Manifest.permission.RECORD_AUDIO)
+        }
+        if (perms.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, perms.toTypedArray(), 101)
         } else {
             startLocationUpdates()
+            startSpectrum()
         }
         if (!Settings.canDrawOverlays(this)) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
@@ -313,6 +342,21 @@ class MainActivity : AppCompatActivity(), LocationListener {
         if (!listeners.contains(packageName)) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
+    }
+
+
+    private fun startSpectrum() {
+        if (spectrumHelper == null) {
+            spectrumHelper = AudioSpectrumHelper(this) { bands ->
+                runOnUiThread {
+                    if (webReady) {
+                        val csv = bands.joinToString(",")
+                        webView.evaluateJavascript("updateSpectrum([$csv])", null)
+                    }
+                }
+            }
+        }
+        spectrumHelper?.start()
     }
 
     private fun startLocationUpdates() {
@@ -596,6 +640,16 @@ class MainActivity : AppCompatActivity(), LocationListener {
             runOnUiThread {
                 if (!AppHelper.launchApp(this@MainActivity, AppHelper.mapsPackage(this@MainActivity))) {
                     Toast.makeText(this@MainActivity, "Google Maps not installed", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+
+        @JavascriptInterface
+        fun openWhatsApp() {
+            runOnUiThread {
+                if (!AppHelper.launchApp(this@MainActivity, AppHelper.whatsappPackage(this@MainActivity))) {
+                    Toast.makeText(this@MainActivity, "WhatsApp not installed", Toast.LENGTH_SHORT).show()
                 }
             }
         }

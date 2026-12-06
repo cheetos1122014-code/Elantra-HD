@@ -582,6 +582,25 @@
     background: rgba(25, 36, 56, 0.85);
   }
 
+
+  /* ==================== V19 LIVE MIRRORED WAVEFORM + WHATSAPP + MAP+DASH SWAP ==================== */
+  body.theme-sporty .app-btn.btn-wa { border: 1.5px solid #22c55e; box-shadow: inset 0 0 14px rgba(34,197,94,0.22), 0 0 12px rgba(34,197,94,0.25); }
+  body.theme-minimal .app-btn.btn-wa { background: #14532d; }
+  body.theme-minimal .app-btn.btn-wa span { color: #ffffff; }
+
+  .wave-canvas { width: 100%; height: 48px; display: block; margin-top: 8px; }
+  .wave-mini { width: 100%; height: 22px; display: block; margin-top: 2px; }
+  .art-pulse { transition: box-shadow 0.1s ease; }
+
+  /* Swap Map+Dash proportions: bigger Speedometer/Trip on top, compact Music+Quran below */
+  #page-split { flex-direction: column; gap: 7px; padding: 2px 10px 10px 10px; }
+  .split-top { flex: 1.42 !important; display: flex; align-items: center; justify-content: space-around; padding: 6px 12px; }
+  .mini-gauge-wrap { width: 144px !important; height: 144px !important; }
+  .mini-speed { font-size: 46px !important; font-weight: 900; }
+  .split-trip-num { font-size: 32px !important; }
+  .split-music { flex: 0.86 !important; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .split-apps { flex: 0.54 !important; }
+
 </style>
 </head>
 <body class="theme-sporty night">
@@ -623,7 +642,7 @@
           <div class="track-meta">
             <div class="badge-row">
               <div class="app-badge">ANGHAMI</div>
-              <div class="eq" id="eqDash"><span></span><span></span><span></span><span></span><span></span></div>
+              <canvas class="wave-mini" id="waveDash" width="220" height="28"></canvas>
             </div>
             <div class="track-title" id="titleDash">Ready to Play</div>
             <div class="track-artist" id="artistDash">Tap ▶ or Anghami icon</div>
@@ -641,7 +660,7 @@
 
       <div class="apps-row">
         <div class="app-btn btn-maps" onclick="Android.openMaps()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#48b564" d="M35.76 26.36l-11.76 14-11.76-14C10.8 24.5 10 22.15 10 19.6 10 11.54 16.27 5 24 5s14 6.54 14 14.6c0 2.55-.8 4.9-2.24 6.76z"/><path fill="#fcc60e" d="M24 5c-4.7 0-8.87 2.3-11.4 5.84L24 22l11.4-11.16C32.87 7.3 28.7 5 24 5z"/><path fill="#2c85eb" d="M12.6 10.84C10.97 13.1 10 15.93 10 19c0 2.55.8 4.9 2.24 6.76L24 22 12.6 10.84z"/><path fill="#ed5748" d="M35.4 10.84L24 22l11.76 4.36C37.2 24.5 38 22.15 38 19.6c0-3.28-.98-6.3-2.6-8.76z"/><circle cx="24" cy="19" r="5.5" fill="#fff"/></svg><span>Maps</span></div>
-        <div class="app-btn btn-didi" onclick="Android.openDidi()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#ff7d26" d="M8 14h26c4.4 0 8 3.6 8 8v1c0 10-8.1 18-18 18S6 33 6 23v-7c0-1.1.9-2 2-2zm6 7v2c0 5.5 4.5 10 10 10s10-4.5 10-10v-2H14z"/></svg><span>DiDi</span></div>
+        <div class="app-btn btn-wa" onclick="Android.openWhatsApp()"><svg class="app-svg" viewBox="0 0 48 48"><path fill="#25d366" d="M24 4C13 4 4 12.8 4 23.6c0 3.7 1.1 7.2 3 10.2L4.8 43l9.5-2.5c2.9 1.6 6.2 2.5 9.7 2.5 11 0 20-8.8 20-19.6C44 12.8 35 4 24 4z"/><path fill="#fff" d="M34.5 29.8c-.4 1.2-2.4 2.3-3.4 2.4-.9.1-2 .2-3.3-.2-.8-.3-1.8-.6-3.1-1.2-5.4-2.3-8.9-7.8-9.2-8.2-.3-.4-2.2-2.9-2.2-5.5s1.4-3.9 1.9-4.5c.5-.5 1.1-.7 1.5-.7h1.1c.3 0 .8-.1 1.2.9.5 1.1 1.6 3.8 1.7 4.1.1.3.2.6 0 1-.2.3-.3.6-.6.9-.3.3-.6.7-.8.9-.3.3-.5.6-.2 1.1.3.5 1.4 2.3 3 3.7 2.1 1.8 3.8 2.4 4.4 2.7.5.2.9.2 1.2-.1.3-.4 1.4-1.6 1.8-2.2.4-.5.8-.4 1.3-.2.5.2 3.3 1.5 3.8 1.8.5.3.9.4 1 .6.2.3.2 1.4-.2 2.6z"/></svg><span>WhatsApp</span></div>
         <div class="app-btn btn-ang" onclick="Android.openAnghami()"><svg class="app-svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#a855f7" stroke-width="4"/><circle cx="24" cy="24" r="12" fill="none" stroke="#c084fc" stroke-width="3.5"/><circle cx="24" cy="24" r="5" fill="#a855f7"/></svg><span>Anghami</span></div>
       </div>
     </div>
@@ -656,7 +675,7 @@
         <div class="app-badge">ANGHAMI PLAYER</div>
         <div class="big-title" id="titleBig">Ready to Play</div>
         <div class="big-artist" id="artistBig">Tap ▶ to start</div>
-        <div class="eq big-eq" id="eqBig"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <canvas class="wave-canvas" id="waveBig" width="420" height="72"></canvas>
         <div class="big-controls">
           <button class="big-btn" onclick="Android.prev()">⏮</button>
           <button class="big-play" id="playBig" onclick="Android.playPause()">▶</button>
@@ -697,12 +716,15 @@
           <div class="track-title" id="titleSplit" style="font-size:15px">Ready to Play</div>
           <div class="track-artist" id="artistSplit" style="font-size:12px">Anghami</div>
         </div>
-        <div class="eq" id="eqSplit"><span></span><span></span><span></span><span></span></div>
+        <canvas class="wave-mini" id="waveSplit" width="160" height="24"></canvas>
       </div>
-      <div class="controls" style="gap:12px">
-        <button class="ctrl-btn" style="height:36px;width:48px;font-size:16px" onclick="Android.prev()">⏮</button>
-        <button class="ctrl-play" id="playSplit" style="height:38px;width:58px;font-size:18px" onclick="Android.playPause()">▶</button>
-        <button class="ctrl-btn" style="height:36px;width:48px;font-size:16px" onclick="Android.next()">⏭</button>
+      <div class="controls" style="justify-content:space-between;gap:6px">
+        <div style="display:flex;gap:6px">
+          <button class="ctrl-btn" style="height:34px;width:42px;font-size:15px" onclick="Android.prev()">⏮</button>
+          <button class="ctrl-play" id="playSplit" style="height:34px;width:50px;font-size:16px" onclick="Android.playPause()">▶</button>
+          <button class="ctrl-btn" style="height:34px;width:42px;font-size:15px" onclick="Android.next()">⏭</button>
+        </div>
+        <button class="quran-btn" id="quranBtnSplit" style="height:32px;font-size:11px;padding:0 9px" onclick="Android.toggleQuranRadio()">📻 القرآن</button>
       </div>
     </div>
 
@@ -796,7 +818,7 @@
       document.getElementById('title' + k).innerText = title;
       document.getElementById('artist' + k).innerText = artist;
       document.getElementById('play' + k).innerText = playing ? '⏸' : '▶';
-      document.getElementById('eq' + k).classList.toggle('playing', playing);
+      
     });
     document.getElementById('artBig').classList.toggle('spinning', playing);
 
@@ -808,6 +830,8 @@
     document.getElementById('edgeL').classList.toggle('playing', activeAudio);
     document.getElementById('edgeR').classList.toggle('playing', activeAudio);
 
+    const qbSplit = document.getElementById('quranBtnSplit');
+    if (qbSplit) { qbSplit.classList.toggle('live', qState === 2); qbSplit.innerText = qState === 2 ? '🔴 لايف' : (qState === 1 ? '⏳...' : '📻 القرآن'); }
     const qb = document.getElementById('quranBtn');
     if (qb) {
       qb.classList.toggle('live', qState === 2);
@@ -837,6 +861,53 @@
       out += `<button class="pl-col-btn" onclick="Android.openPlaylist('${item.url.replace(/'/g, "\\'")}')">🎵 <span>${item.name}</span></button>`;
     });
     wrap.innerHTML = out;
-  }</script>
+  }
+  let latestBands = new Array(24).fill(6);
+  let isAudioPlaying = false;
+
+  function drawMirroredWave(canvasId, bands, barCount) {
+    const cv = document.getElementById(canvasId);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height, mid = h / 2;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle horizontal centerline
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(0, mid - 0.5, w, 1);
+
+    const step = w / barCount;
+    const barW = Math.max(2, step * 0.52);
+    for (let i = 0; i < barCount; i++) {
+      const val = bands[i % bands.length] || 4;
+      // Symmetric taper toward edges like the mockup
+      const edgeWeight = Math.sin((i + 0.5) / barCount * Math.PI);
+      const amp = Math.max(2, (val / 100) * (mid - 3) * (0.45 + 0.65 * edgeWeight));
+      const x = i * step + (step - barW) / 2;
+
+      // Top bar (Cyan)
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillRect(x, mid - amp, barW, amp);
+
+      // Bottom mirrored bar (Purple)
+      ctx.fillStyle = '#a855f7';
+      ctx.fillRect(x, mid, barW, amp);
+    }
+  }
+
+  function updateSpectrum(bands) {
+    latestBands = bands;
+    const bass = ((bands[0] || 0) + (bands[1] || 0) + (bands[2] || 0)) / 3;
+    const art = document.getElementById('artBig');
+    if (art) {
+      const glow = 8 + (bass / 100) * 28;
+      art.style.boxShadow = `0 0 ${glow.toFixed(0)}px rgba(0,229,255,0.75), 0 0 ${(glow*1.4).toFixed(0)}px rgba(168,85,247,0.65)`;
+    }
+    drawMirroredWave('waveBig', bands, 32);
+    drawMirroredWave('waveDash', bands, 20);
+    drawMirroredWave('waveSplit', bands, 16);
+  }
+
+</script>
 </body>
 </html>

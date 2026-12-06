@@ -59,6 +59,13 @@ object AppHelper {
         listOf("apps.maps")
     )
 
+
+    fun whatsappPackage(context: Context): String? = findPackage(
+        context,
+        listOf("com.whatsapp", "com.whatsapp.w4b"),
+        listOf("whatsapp")
+    )
+
     fun anghamiPackage(context: Context): String? = findPackage(
         context,
         listOf("com.anghami"),
