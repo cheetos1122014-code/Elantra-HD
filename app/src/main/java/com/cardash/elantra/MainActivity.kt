@@ -2,7 +2,11 @@ package com.cardash.elantra
 
 import android.Manifest
 import android.app.AlertDialog
+import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
 import org.json.JSONArray
 import android.annotation.SuppressLint
 import android.content.Context
@@ -68,6 +72,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private var gpsLabel = "GPS..."
     private var carMarker: Marker? = null
     private var followCar = true
+    private var firstGpsSkipped = false
     private var topReady = false
     private var webReady = false
 
@@ -344,16 +349,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         if (location.provider == LocationManager.GPS_PROVIDER) {
-            val accurate = !location.hasAccuracy() || location.accuracy <= 22f
+            val accurate = !location.hasAccuracy() || location.accuracy <= 40f
             gpsLabel = if (accurate) "GPS Connected" else "GPS Weak..."
+            if (!firstGpsSkipped) {
+                firstGpsSkipped = true
+                lastLocation = location
+                updateMapMarker(location)
+                return
+            }
             if (accurate) {
                 val speedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt() else 0
-                currentSpeedKmh = if (speedKmh < 4) 0 else speedKmh
+                currentSpeedKmh = if (speedKmh < 2) 0 else speedKmh
                 lastLocation?.let { prev ->
-                    val prevAcc = !prev.hasAccuracy() || prev.accuracy <= 22f
+                    val prevAcc = !prev.hasAccuracy() || prev.accuracy <= 40f
                     if (prev.provider == LocationManager.GPS_PROVIDER && prevAcc) {
                         val dist = prev.distanceTo(location).toDouble()
-                        if (dist in 4.0..120.0 && location.hasSpeed() && location.speed >= 1.2f) {
+                        if (dist in 5.0..150.0 && (!location.hasSpeed() || location.speed >= 0.5f)) {
                             tripMeters += dist
                         }
                     }
@@ -368,6 +379,119 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onProviderDisabled(provider: String) {
         if (provider == LocationManager.GPS_PROVIDER) gpsLabel = "GPS Off"
+    }
+
+
+    private fun showFloatingSettingsDialog() {
+        val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
+        val scroll = ScrollView(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(44, 24, 44, 16)
+        }
+        scroll.addView(root)
+
+        val sizeLabel = TextView(this).apply {
+            val cur = prefs.getInt("flt_size_dp", 28)
+            text = "Floating Icon Size: ${cur}dp"
+            textSize = 15f
+        }
+        val sizeBar = SeekBar(this).apply {
+            max = 34 // 18..52
+            progress = (prefs.getInt("flt_size_dp", 28) - 18).coerceIn(0, 34)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                    sizeLabel.text = "Floating Icon Size: ${p + 18}dp"
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {}
+            })
+        }
+        root.addView(sizeLabel)
+        root.addView(sizeBar)
+
+        val alphaLabel = TextView(this).apply {
+            val cur = prefs.getInt("flt_alpha", 85)
+            text = "Floating Opacity: $cur%"
+            textSize = 15f
+            setPadding(0, 18, 0, 0)
+        }
+        val alphaBar = SeekBar(this).apply {
+            max = 75 // 25..100
+            progress = (prefs.getInt("flt_alpha", 85) - 25).coerceIn(0, 75)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                    alphaLabel.text = "Floating Opacity: ${p + 25}%"
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {}
+            })
+        }
+        root.addView(alphaLabel)
+        root.addView(alphaBar)
+
+        val cbHome = CheckBox(this).apply { text = "Show Home Icon"; isChecked = prefs.getBoolean("flt_show_home", true) }
+        val cbMaps = CheckBox(this).apply { text = "Show Google Maps"; isChecked = prefs.getBoolean("flt_show_maps", true) }
+        val cbDidi = CheckBox(this).apply { text = "Show DiDi"; isChecked = prefs.getBoolean("flt_show_didi", true) }
+        val cbAng = CheckBox(this).apply { text = "Show Anghami"; isChecked = prefs.getBoolean("flt_show_anghami", true) }
+        root.addView(cbHome); root.addView(cbMaps); root.addView(cbDidi); root.addView(cbAng)
+
+        val btnAddApp = Button(this).apply {
+            text = "+ Add / Remove Extra App on Floating Bar"
+            isAllCaps = false
+            setOnClickListener { showExtraAppsPicker() }
+        }
+        val btnAutoConnect = Button(this).apply {
+            text = "⚡ Enable Auto-Tap (Start now / Transfer files)"
+            isAllCaps = false
+            setOnClickListener {
+                Toast.makeText(this@MainActivity, "Enable 'Elantra HD Auto-Connect'", Toast.LENGTH_LONG).show()
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        }
+        root.addView(btnAddApp)
+        root.addView(btnAutoConnect)
+
+        AlertDialog.Builder(this)
+            .setTitle("Elantra HD Settings")
+            .setView(scroll)
+            .setPositiveButton("Save") { _, _ ->
+                prefs.edit()
+                    .putInt("flt_size_dp", sizeBar.progress + 18)
+                    .putInt("flt_alpha", alphaBar.progress + 25)
+                    .putBoolean("flt_show_home", cbHome.isChecked)
+                    .putBoolean("flt_show_maps", cbMaps.isChecked)
+                    .putBoolean("flt_show_didi", cbDidi.isChecked)
+                    .putBoolean("flt_show_anghami", cbAng.isChecked)
+                    .apply()
+                Toast.makeText(this, "Settings Saved!", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showExtraAppsPicker() {
+        val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
+        val pm = packageManager
+        val mainIntent = Intent(Intent.ACTION_MAIN, null).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
+        val apps = pm.queryIntentActivities(mainIntent, 0)
+            .sortedBy { it.loadLabel(pm).toString().lowercase(Locale.ROOT) }
+        val labels = apps.map { it.loadLabel(pm).toString() }.toTypedArray()
+        val pkgs = apps.map { it.activityInfo.packageName }
+        val selected = (prefs.getString("flt_extra_pkgs", "") ?: "")
+            .split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
+        val checked = BooleanArray(pkgs.size) { i -> selected.contains(pkgs[i]) }
+
+        AlertDialog.Builder(this)
+            .setTitle("Extra Floating Bar Apps")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                if (isChecked) selected.add(pkgs[which]) else selected.remove(pkgs[which])
+            }
+            .setPositiveButton("Save") { _, _ ->
+                prefs.edit().putString("flt_extra_pkgs", selected.joinToString(",")).apply()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     inner class WebBridge {
@@ -509,6 +633,12 @@ class MainActivity : AppCompatActivity(), LocationListener {
             }
         }
 
+
+
+        @JavascriptInterface
+        fun openSettings() {
+            runOnUiThread { showFloatingSettingsDialog() }
+        }
 
         @JavascriptInterface
         fun toggleQuranRadio() {

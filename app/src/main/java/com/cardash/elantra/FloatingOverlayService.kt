@@ -13,6 +13,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
 import kotlin.math.abs
 
 class FloatingOverlayService : Service() {
@@ -30,8 +32,26 @@ class FloatingOverlayService : Service() {
         }
 
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
+        val sizeDp = prefs.getInt("flt_size_dp", 28).coerceIn(18, 52)
+        val alphaPct = prefs.getInt("flt_alpha", 85).coerceIn(25, 100)
+        val showHome = prefs.getBoolean("flt_show_home", true)
+        val showMaps = prefs.getBoolean("flt_show_maps", true)
+        val showDidi = prefs.getBoolean("flt_show_didi", true)
+        val showAng = prefs.getBoolean("flt_show_anghami", true)
+        val extraPkgs = (prefs.getString("flt_extra_pkgs", "") ?: "")
+            .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        floatingView = LayoutInflater.from(this).inflate(R.layout.floating_bubble, null)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_pill)
+            val padH = (8 * resources.displayMetrics.density).toInt()
+            val padV = (5 * resources.displayMetrics.density).toInt()
+            setPadding(padH, padV, padH, padV)
+            alpha = alphaPct / 100f
+        }
+        floatingView = container
 
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -93,28 +113,63 @@ class FloatingOverlayService : Service() {
             }
         }
 
-        floatingView?.let { root ->
-            attachDragAndClick(root, null)
+        attachDragAndClick(container, null)
 
-            val homeBtn = root.findViewById<ImageButton>(R.id.fltHome)
-            attachDragAndClick(homeBtn) {
+        val px = (sizeDp * resources.displayMetrics.density).toInt()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        var first = true
+
+        fun addIconBtn(drawableRes: Int? = null, pkg: String? = null, onClick: () -> Unit) {
+            val btn = ImageButton(this).apply {
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                val lp = LinearLayout.LayoutParams(px, px)
+                if (!first) lp.marginStart = gap
+                layoutParams = lp
+                first = false
+                if (pkg != null) {
+                    val ico = AppHelper.getAppIcon(this@FloatingOverlayService, pkg)
+                    if (ico != null) setImageDrawable(ico)
+                    else if (drawableRes != null) setImageResource(drawableRes)
+                } else if (drawableRes != null) {
+                    setImageResource(drawableRes)
+                }
+            }
+            attachDragAndClick(btn, onClick)
+            container.addView(btn)
+        }
+
+        if (showHome) {
+            addIconBtn(R.mipmap.ic_launcher, null) {
                 val i = Intent(this, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 }
                 startActivity(i)
             }
+        }
+        if (showMaps) {
+            val pkg = AppHelper.mapsPackage(this)
+            addIconBtn(android.R.drawable.ic_dialog_map, pkg) { AppHelper.launchApp(this, pkg) }
+        }
+        if (showDidi) {
+            val pkg = AppHelper.didiPackage(this)
+            addIconBtn(android.R.drawable.ic_menu_directions, pkg) { AppHelper.launchApp(this, pkg) }
+        }
+        if (showAng) {
+            val pkg = AppHelper.anghamiPackage(this)
+            addIconBtn(android.R.drawable.ic_media_play, pkg) { AppHelper.launchApp(this, pkg) }
+        }
+        for (extra in extraPkgs) {
+            addIconBtn(android.R.drawable.sym_def_app_icon, extra) { AppHelper.launchApp(this, extra) }
+        }
 
-            val mapsBtn = root.findViewById<ImageButton>(R.id.fltMaps)
-            AppHelper.getAppIcon(this, AppHelper.mapsPackage(this))?.let { mapsBtn.setImageDrawable(it) }
-            attachDragAndClick(mapsBtn) { AppHelper.launchApp(this, AppHelper.mapsPackage(this)) }
-
-            val didiBtn = root.findViewById<ImageButton>(R.id.fltDidi)
-            AppHelper.getAppIcon(this, AppHelper.didiPackage(this))?.let { didiBtn.setImageDrawable(it) }
-            attachDragAndClick(didiBtn) { AppHelper.launchApp(this, AppHelper.didiPackage(this)) }
-
-            val angBtn = root.findViewById<ImageButton>(R.id.fltAnghami)
-            AppHelper.getAppIcon(this, AppHelper.anghamiPackage(this))?.let { angBtn.setImageDrawable(it) }
-            attachDragAndClick(angBtn) { AppHelper.launchApp(this, AppHelper.anghamiPackage(this)) }
+        if (container.childCount == 0) {
+            addIconBtn(R.mipmap.ic_launcher, null) {
+                val i = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                }
+                startActivity(i)
+            }
         }
 
         windowManager?.addView(floatingView, params)
