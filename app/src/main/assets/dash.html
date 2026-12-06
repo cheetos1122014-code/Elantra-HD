@@ -544,19 +544,19 @@
     .playlists-col { width: 100% !important; height: auto !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 4px !important; padding: 0 !important; }
     .pl-col-btn { width: auto !important; min-height: 24px !important; font-size: 10px !important; padding: 0 8px !important; }
 
-    /* Split Map+Dash in narrow split screen */
+    /* Split Map+Dash: Big Speedometer+Trip on top (1.55fr), Compact Anghami+Quran below (1fr), Apps row (44px) */
     #page-split.active {
       display: grid !important;
-      grid-template-rows: 66px minmax(0, 1fr) 34px !important;
-      gap: 4px !important;
-      padding: 2px 6px 6px 6px !important;
+      grid-template-rows: 1.55fr 1fr 44px !important;
+      gap: 7px !important;
+      padding: 2px 8px 8px 8px !important;
     }
-    .split-top { height: 66px !important; padding: 2px 8px !important; }
-    .mini-gauge-wrap { width: 60px !important; height: 60px !important; }
-    .mini-speed { font-size: 24px !important; }
-    .split-trip-num { font-size: 16px !important; }
-    .split-music { padding: 4px 8px !important; min-height: 0 !important; height: 100% !important; }
-    .split-apps { height: 34px !important; }
+    .split-top { height: 100% !important; min-height: 0 !important; flex-direction: row !important; justify-content: space-around !important; padding: 6px 12px !important; }
+    .mini-gauge-wrap { width: 128px !important; height: 128px !important; }
+    .mini-speed { font-size: 42px !important; }
+    .split-trip-num { font-size: 28px !important; }
+    .split-music { padding: 6px 10px !important; min-height: 0 !important; height: 100% !important; }
+    .split-apps { height: 44px !important; }
   }
 
 
