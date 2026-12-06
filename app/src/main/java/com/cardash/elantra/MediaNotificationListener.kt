@@ -97,6 +97,27 @@ class MediaNotificationListener : NotificationListenerService() {
             }
         }
 
+
+        fun seekBy(context: Context, deltaMs: Long) {
+            val ctrl = getActiveController(context)
+            if (ctrl != null) {
+                val state = ctrl.playbackState
+                if (state != null && state.position >= 0L) {
+                    val target = (state.position + deltaMs).coerceAtLeast(0L)
+                    ctrl.transportControls.seekTo(target)
+                    return
+                }
+                if (deltaMs > 0L) ctrl.transportControls.fastForward()
+                else ctrl.transportControls.rewind()
+            } else {
+                val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val now = SystemClock.uptimeMillis()
+                val code = if (deltaMs > 0L) KeyEvent.KEYCODE_MEDIA_FAST_FORWARD else KeyEvent.KEYCODE_MEDIA_REWIND
+                audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
+                audio.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0))
+            }
+        }
+
         fun prev(context: Context) {
             val ctrl = getActiveController(context)
             if (ctrl != null) {

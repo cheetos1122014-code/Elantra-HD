@@ -633,6 +633,21 @@ class MainActivity : AppCompatActivity(), LocationListener {
             }
         }
 
+
+        @JavascriptInterface
+        fun seekForward() {
+            runOnUiThread {
+                MediaNotificationListener.seekBy(this@MainActivity, 8000L)
+            }
+        }
+
+        @JavascriptInterface
+        fun seekBackward() {
+            runOnUiThread {
+                MediaNotificationListener.seekBy(this@MainActivity, -8000L)
+            }
+        }
+
         @JavascriptInterface
         fun openMaps() {
             runOnUiThread {

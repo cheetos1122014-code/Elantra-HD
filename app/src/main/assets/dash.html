@@ -617,8 +617,8 @@
   #page-split .split-music { flex: 0.85 !important; padding: 6px 12px !important; }
   #page-split .split-apps { flex: 0.54 !important; }
 
-  .wave-canvas { width: 100%; height: 54px; display: block; margin-top: 6px; }
-  .wave-mini { width: 100%; height: 24px; display: block; margin-top: 2px; }
+  .wave-canvas { width: 100%; height: 92px; display: block; margin-top: 4px; }
+  .wave-mini { width: 100%; height: 34px; display: block; margin-top: 2px; }
 
 </style>
 </head>
@@ -661,7 +661,7 @@
           <div class="track-meta">
             <div class="badge-row">
               <div class="app-badge">ANGHAMI</div>
-              <canvas class="wave-mini" id="waveDash" width="220" height="28"></canvas>
+              <canvas class="wave-mini" id="waveDash" width="260" height="38"></canvas>
             </div>
             <div class="track-title" id="titleDash">Ready to Play</div>
             <div class="track-artist" id="artistDash">Tap ▶ or Anghami icon</div>
@@ -669,9 +669,9 @@
         </div>
         <div class="controls" style="justify-content: space-between; gap: 8px;">
           <div style="display:flex; gap:8px;">
-            <button class="ctrl-btn" onclick="Android.prev()">⏮</button>
+            <button class="ctrl-btn" data-media="prev">⏮</button>
             <button class="ctrl-play" id="playDash" onclick="Android.playPause()">▶</button>
-            <button class="ctrl-btn" onclick="Android.next()">⏭</button>
+            <button class="ctrl-btn" data-media="next">⏭</button>
           </div>
           <button class="quran-btn" id="quranBtn" onclick="Android.toggleQuranRadio()">📻 إذاعة القرآن</button>
         </div>
@@ -694,11 +694,11 @@
         <div class="app-badge">ANGHAMI PLAYER</div>
         <div class="big-title" id="titleBig">Ready to Play</div>
         <div class="big-artist" id="artistBig">Tap ▶ to start</div>
-        <canvas class="wave-canvas" id="waveBig" width="420" height="72"></canvas>
+        <canvas class="wave-canvas" id="waveBig" width="540" height="104"></canvas>
         <div class="big-controls">
-          <button class="big-btn" onclick="Android.prev()">⏮</button>
+          <button class="big-btn" data-media="prev">⏮</button>
           <button class="big-play" id="playBig" onclick="Android.playPause()">▶</button>
-          <button class="big-btn" onclick="Android.next()">⏭</button>
+          <button class="big-btn" data-media="next">⏭</button>
         </div>
         <div class="ang-actions-row">
           <button class="ang-act-btn" onclick="Android.openAnghami()">Open App</button>
@@ -735,13 +735,13 @@
           <div class="track-title" id="titleSplit" style="font-size:15px">Ready to Play</div>
           <div class="track-artist" id="artistSplit" style="font-size:12px">Anghami</div>
         </div>
-        <canvas class="wave-mini" id="waveSplit" width="160" height="24"></canvas>
+        <canvas class="wave-mini" id="waveSplit" width="180" height="32"></canvas>
       </div>
       <div class="controls" style="justify-content:space-between;gap:6px">
         <div style="display:flex;gap:6px">
-          <button class="ctrl-btn" style="height:34px;width:42px;font-size:15px" onclick="Android.prev()">⏮</button>
+          <button class="ctrl-btn" style="height:34px;width:42px;font-size:15px" data-media="prev">⏮</button>
           <button class="ctrl-play" id="playSplit" style="height:34px;width:50px;font-size:16px" onclick="Android.playPause()">▶</button>
-          <button class="ctrl-btn" style="height:34px;width:42px;font-size:15px" onclick="Android.next()">⏭</button>
+          <button class="ctrl-btn" style="height:34px;width:42px;font-size:15px" data-media="next">⏭</button>
         </div>
         <button class="quran-btn" id="quranBtnSplit" style="height:32px;font-size:11px;padding:0 9px" onclick="Android.toggleQuranRadio()">📻 القرآن</button>
       </div>
@@ -882,27 +882,79 @@
     });
     wrap.innerHTML = out;
   }
-  let latestBands = new Array(24).fill(4);
+  let latestBands = new Array(32).fill(0);
   let lastSpectrumMs = 0;
   let isAudioPlaying = false;
   let wavePhase = 0;
 
-  function drawMirroredWave(canvasId, bands, barCount) {
+  // Long-press Fast-Forward / Rewind on all ⏮ / ⏭ buttons (tap = skip, hold = seek)
+  (function bindMediaButtons() {
+    document.querySelectorAll('[data-media]').forEach(btn => {
+      const isNext = btn.getAttribute('data-media') === 'next';
+      let holdTimer = null;
+      let repeatTimer = null;
+      let didSeek = false;
+
+      const clearTimers = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+      };
+
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        clearTimers();
+        didSeek = false;
+        holdTimer = setTimeout(() => {
+          didSeek = true;
+          isNext ? Android.seekForward() : Android.seekBackward();
+          repeatTimer = setInterval(() => {
+            isNext ? Android.seekForward() : Android.seekBackward();
+          }, 350);
+        }, 420);
+      });
+
+      const finish = () => {
+        const wasSeeking = didSeek;
+        clearTimers();
+        if (!wasSeeking && holdTimer === null) return;
+      };
+
+      btn.addEventListener('pointerup', () => {
+        const wasSeeking = didSeek;
+        const hadTimer = holdTimer !== null;
+        clearTimers();
+        if (!wasSeeking && hadTimer) {
+          isNext ? Android.next() : Android.prev();
+        }
+        didSeek = false;
+      });
+
+      btn.addEventListener('pointercancel', () => { clearTimers(); didSeek = false; });
+      btn.addEventListener('pointerleave', () => { clearTimers(); didSeek = false; });
+    });
+  })();
+
+  function drawMirroredWave(canvasId, bands, barCount, barW) {
     const cv = document.getElementById(canvasId);
     if (!cv) return;
     const ctx = cv.getContext('2d');
     const w = cv.width, h = cv.height, mid = h / 2;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
     ctx.fillRect(0, mid - 0.5, w, 1);
 
     const step = w / barCount;
-    const barW = Math.max(2.2, step * 0.50);
     for (let i = 0; i < barCount; i++) {
-      const val = bands[i % bands.length] || 4;
-      const edgeWeight = Math.sin((i + 0.5) / barCount * Math.PI);
-      const amp = Math.max(2, (val / 100) * (mid - 3) * (0.40 + 0.70 * edgeWeight));
+      // Sample across the 32 real FFT bands smoothly
+      const pos = (i / (barCount - 1)) * (bands.length - 1);
+      const lo = Math.floor(pos);
+      const hi = Math.min(bands.length - 1, lo + 1);
+      const frac = pos - lo;
+      const val = bands[lo] * (1 - frac) + bands[hi] * frac;
+
+      const edgeWeight = 0.72 + 0.28 * Math.sin((i + 0.5) / barCount * Math.PI);
+      const amp = Math.max(1.2, (val / 100) * (mid - 2) * edgeWeight);
       const x = i * step + (step - barW) / 2;
 
       ctx.fillStyle = '#00e5ff';
@@ -919,17 +971,18 @@
   }
 
   function animLoop() {
-    wavePhase += 0.14;
+    wavePhase += 0.16;
     const hasReal = (Date.now() - lastSpectrumMs) < 700;
     let activeBands = latestBands;
     if (!hasReal) {
       activeBands = [];
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 32; i++) {
         if (isAudioPlaying) {
-          const v = 22 + 45 * Math.abs(Math.sin(wavePhase + i * 0.55) * Math.cos(wavePhase * 0.7 + i * 0.3));
-          activeBands.push(v);
+          const beat = Math.pow(Math.abs(Math.sin(wavePhase * 0.85 + i * 0.37)), 1.8);
+          const detail = Math.abs(Math.cos(wavePhase * 1.35 - i * 0.62));
+          activeBands.push(Math.min(98, 6 + beat * detail * 88));
         } else {
-          activeBands.push(4);
+          activeBands.push(1.5);
         }
       }
     }
@@ -937,12 +990,12 @@
     const bass = ((activeBands[0] || 0) + (activeBands[1] || 0) + (activeBands[2] || 0)) / 3;
     const art = document.getElementById('artBig');
     if (art) {
-      const glow = isAudioPlaying ? (10 + (bass / 100) * 26) : 6;
+      const glow = isAudioPlaying ? (8 + (bass / 100) * 28) : 6;
       art.style.boxShadow = `0 0 ${glow.toFixed(0)}px rgba(0,229,255,0.75), 0 0 ${(glow*1.35).toFixed(0)}px rgba(168,85,247,0.65)`;
     }
-    drawMirroredWave('waveBig', activeBands, 32);
-    drawMirroredWave('waveDash', activeBands, 20);
-    drawMirroredWave('waveSplit', activeBands, 16);
+    drawMirroredWave('waveBig', activeBands, 64, 2.0);
+    drawMirroredWave('waveDash', activeBands, 36, 1.8);
+    drawMirroredWave('waveSplit', activeBands, 26, 1.6);
     requestAnimationFrame(animLoop);
   }
   requestAnimationFrame(animLoop);
