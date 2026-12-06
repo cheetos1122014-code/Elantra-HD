@@ -3,16 +3,16 @@ package com.cardash.elantra
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import kotlin.math.abs
@@ -32,8 +32,8 @@ class FloatingOverlayService : Service() {
         }
 
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
-        val sizeDp = prefs.getInt("flt_size_dp", 28).coerceIn(18, 52)
-        val alphaPct = prefs.getInt("flt_alpha", 85).coerceIn(25, 100)
+        val sizeDp = prefs.getInt("flt_size_dp", 34).coerceIn(22, 56)
+        val alphaPct = prefs.getInt("flt_alpha", 88).coerceIn(25, 100)
         val showHome = prefs.getBoolean("flt_show_home", true)
         val showMaps = prefs.getBoolean("flt_show_maps", true)
         val showDidi = prefs.getBoolean("flt_show_didi", true)
@@ -42,12 +42,13 @@ class FloatingOverlayService : Service() {
             .split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        val density = resources.displayMetrics.density
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(R.drawable.bg_pill)
-            val padH = (8 * resources.displayMetrics.density).toInt()
-            val padV = (5 * resources.displayMetrics.density).toInt()
+            val padH = (10 * density).toInt()
+            val padV = (7 * density).toInt()
             setPadding(padH, padV, padH, padV)
             alpha = alphaPct / 100f
         }
@@ -115,14 +116,23 @@ class FloatingOverlayService : Service() {
 
         attachDragAndClick(container, null)
 
-        val px = (sizeDp * resources.displayMetrics.density).toInt()
-        val gap = (8 * resources.displayMetrics.density).toInt()
+        val px = (sizeDp * density).toInt()
+        val gap = (10 * density).toInt()
+        val cornerPx = 8 * density
         var first = true
 
-        fun addIconBtn(drawableRes: Int? = null, pkg: String? = null, onClick: () -> Unit) {
-            val btn = ImageButton(this).apply {
+        fun addIconView(drawableRes: Int? = null, pkg: String? = null, onClick: () -> Unit) {
+            val iv = ImageView(this).apply {
+                setPadding(0, 0, 0, 0)
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                clipToOutline = true
+                outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(v: View, outline: Outline) {
+                        outline.setRoundRect(0, 0, v.width, v.height, cornerPx)
+                    }
+                }
                 val lp = LinearLayout.LayoutParams(px, px)
                 if (!first) lp.marginStart = gap
                 layoutParams = lp
@@ -135,12 +145,12 @@ class FloatingOverlayService : Service() {
                     setImageResource(drawableRes)
                 }
             }
-            attachDragAndClick(btn, onClick)
-            container.addView(btn)
+            attachDragAndClick(iv, onClick)
+            container.addView(iv)
         }
 
         if (showHome) {
-            addIconBtn(R.mipmap.ic_launcher, null) {
+            addIconView(R.mipmap.ic_launcher, null) {
                 val i = Intent(this, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 }
@@ -149,22 +159,22 @@ class FloatingOverlayService : Service() {
         }
         if (showMaps) {
             val pkg = AppHelper.mapsPackage(this)
-            addIconBtn(android.R.drawable.ic_dialog_map, pkg) { AppHelper.launchApp(this, pkg) }
+            addIconView(android.R.drawable.ic_dialog_map, pkg) { AppHelper.launchApp(this, pkg) }
         }
         if (showDidi) {
             val pkg = AppHelper.didiPackage(this)
-            addIconBtn(android.R.drawable.ic_menu_directions, pkg) { AppHelper.launchApp(this, pkg) }
+            addIconView(android.R.drawable.ic_menu_directions, pkg) { AppHelper.launchApp(this, pkg) }
         }
         if (showAng) {
             val pkg = AppHelper.anghamiPackage(this)
-            addIconBtn(android.R.drawable.ic_media_play, pkg) { AppHelper.launchApp(this, pkg) }
+            addIconView(android.R.drawable.ic_media_play, pkg) { AppHelper.launchApp(this, pkg) }
         }
         for (extra in extraPkgs) {
-            addIconBtn(android.R.drawable.sym_def_app_icon, extra) { AppHelper.launchApp(this, extra) }
+            addIconView(android.R.drawable.sym_def_app_icon, extra) { AppHelper.launchApp(this, extra) }
         }
 
         if (container.childCount == 0) {
-            addIconBtn(R.mipmap.ic_launcher, null) {
+            addIconView(R.mipmap.ic_launcher, null) {
                 val i = Intent(this, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 }

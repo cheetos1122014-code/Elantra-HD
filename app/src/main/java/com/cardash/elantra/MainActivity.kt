@@ -382,6 +382,13 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
 
+    private fun refreshLiveFloatingPreview() {
+        if (Settings.canDrawOverlays(this)) {
+            stopService(Intent(this, FloatingOverlayService::class.java))
+            startService(Intent(this, FloatingOverlayService::class.java))
+        }
+    }
+
     private fun showFloatingSettingsDialog() {
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
         val scroll = ScrollView(this)
@@ -392,16 +399,21 @@ class MainActivity : AppCompatActivity(), LocationListener {
         scroll.addView(root)
 
         val sizeLabel = TextView(this).apply {
-            val cur = prefs.getInt("flt_size_dp", 28)
+            val cur = prefs.getInt("flt_size_dp", 34)
             text = "Floating Icon Size: ${cur}dp"
             textSize = 15f
         }
         val sizeBar = SeekBar(this).apply {
-            max = 34 // 18..52
-            progress = (prefs.getInt("flt_size_dp", 28) - 18).coerceIn(0, 34)
+            max = 34 // 22..56
+            progress = (prefs.getInt("flt_size_dp", 34) - 22).coerceIn(0, 34)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                    sizeLabel.text = "Floating Icon Size: ${p + 18}dp"
+                    val v = p + 22
+                    sizeLabel.text = "Floating Icon Size: ${v}dp"
+                    if (fromUser) {
+                        prefs.edit().putInt("flt_size_dp", v).apply()
+                        refreshLiveFloatingPreview()
+                    }
                 }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -411,17 +423,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
         root.addView(sizeBar)
 
         val alphaLabel = TextView(this).apply {
-            val cur = prefs.getInt("flt_alpha", 85)
+            val cur = prefs.getInt("flt_alpha", 88)
             text = "Floating Opacity: $cur%"
             textSize = 15f
             setPadding(0, 18, 0, 0)
         }
         val alphaBar = SeekBar(this).apply {
             max = 75 // 25..100
-            progress = (prefs.getInt("flt_alpha", 85) - 25).coerceIn(0, 75)
+            progress = (prefs.getInt("flt_alpha", 88) - 25).coerceIn(0, 75)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                    alphaLabel.text = "Floating Opacity: ${p + 25}%"
+                    val v = p + 25
+                    alphaLabel.text = "Floating Opacity: $v%"
+                    if (fromUser) {
+                        prefs.edit().putInt("flt_alpha", v).apply()
+                        refreshLiveFloatingPreview()
+                    }
                 }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -430,10 +447,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
         root.addView(alphaLabel)
         root.addView(alphaBar)
 
-        val cbHome = CheckBox(this).apply { text = "Show Home Icon"; isChecked = prefs.getBoolean("flt_show_home", true) }
-        val cbMaps = CheckBox(this).apply { text = "Show Google Maps"; isChecked = prefs.getBoolean("flt_show_maps", true) }
-        val cbDidi = CheckBox(this).apply { text = "Show DiDi"; isChecked = prefs.getBoolean("flt_show_didi", true) }
-        val cbAng = CheckBox(this).apply { text = "Show Anghami"; isChecked = prefs.getBoolean("flt_show_anghami", true) }
+        val cbHome = CheckBox(this).apply {
+            text = "Show Home Icon"; isChecked = prefs.getBoolean("flt_show_home", true)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("flt_show_home", checked).apply(); refreshLiveFloatingPreview() }
+        }
+        val cbMaps = CheckBox(this).apply {
+            text = "Show Google Maps"; isChecked = prefs.getBoolean("flt_show_maps", true)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("flt_show_maps", checked).apply(); refreshLiveFloatingPreview() }
+        }
+        val cbDidi = CheckBox(this).apply {
+            text = "Show DiDi"; isChecked = prefs.getBoolean("flt_show_didi", true)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("flt_show_didi", checked).apply(); refreshLiveFloatingPreview() }
+        }
+        val cbAng = CheckBox(this).apply {
+            text = "Show Anghami"; isChecked = prefs.getBoolean("flt_show_anghami", true)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("flt_show_anghami", checked).apply(); refreshLiveFloatingPreview() }
+        }
         root.addView(cbHome); root.addView(cbMaps); root.addView(cbDidi); root.addView(cbAng)
 
         val btnAddApp = Button(this).apply {
@@ -452,22 +481,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
         root.addView(btnAddApp)
         root.addView(btnAutoConnect)
 
-        AlertDialog.Builder(this)
+        // Show live preview immediately while editing
+        refreshLiveFloatingPreview()
+
+        val dlg = AlertDialog.Builder(this)
             .setTitle("Elantra HD Settings")
             .setView(scroll)
-            .setPositiveButton("Save") { _, _ ->
-                prefs.edit()
-                    .putInt("flt_size_dp", sizeBar.progress + 18)
-                    .putInt("flt_alpha", alphaBar.progress + 25)
-                    .putBoolean("flt_show_home", cbHome.isChecked)
-                    .putBoolean("flt_show_maps", cbMaps.isChecked)
-                    .putBoolean("flt_show_didi", cbDidi.isChecked)
-                    .putBoolean("flt_show_anghami", cbAng.isChecked)
-                    .apply()
+            .setPositiveButton("Done") { _, _ ->
+                stopService(Intent(this, FloatingOverlayService::class.java))
                 Toast.makeText(this, "Settings Saved!", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+
+        dlg.setOnDismissListener {
+            stopService(Intent(this, FloatingOverlayService::class.java))
+        }
+        dlg.show()
     }
 
     private fun showExtraAppsPicker() {
@@ -489,6 +518,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
             }
             .setPositiveButton("Save") { _, _ ->
                 prefs.edit().putString("flt_extra_pkgs", selected.joinToString(",")).apply()
+                refreshLiveFloatingPreview()
             }
             .setNegativeButton("Cancel", null)
             .show()
