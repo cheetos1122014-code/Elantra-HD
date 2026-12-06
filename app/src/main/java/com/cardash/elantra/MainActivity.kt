@@ -399,16 +399,16 @@ class MainActivity : AppCompatActivity(), LocationListener {
         scroll.addView(root)
 
         val sizeLabel = TextView(this).apply {
-            val cur = prefs.getInt("flt_size_dp", 34)
+            val cur = prefs.getInt("flt_size_dp", 44).coerceIn(28, 112)
             text = "Floating Icon Size: ${cur}dp"
             textSize = 15f
         }
         val sizeBar = SeekBar(this).apply {
-            max = 34 // 22..56
-            progress = (prefs.getInt("flt_size_dp", 34) - 22).coerceIn(0, 34)
+            max = 84 // 28..112 (56dp is near middle)
+            progress = (prefs.getInt("flt_size_dp", 44) - 28).coerceIn(0, 84)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
-                    val v = p + 22
+                    val v = p + 28
                     sizeLabel.text = "Floating Icon Size: ${v}dp"
                     if (fromUser) {
                         prefs.edit().putInt("flt_size_dp", v).apply()

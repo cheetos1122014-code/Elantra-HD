@@ -8,11 +8,13 @@ import android.os.Handler
 import android.os.Looper
 
 object QuranRadioPlayer {
+    // Exclusively Cairo 98.2 FM Holy Quran Radio stream endpoints
     private val STREAMS = listOf(
-        "https://n0e.radiojar.com/8s5u5tpdtwzuv",
-        "http://stream.radiojar.com/8s5u5tpdtwzuv",
         "https://stream.radiojar.com/8s5u5tpdtwzuv",
-        "https://qurango.net/radio/tarateel"
+        "https://n0e.radiojar.com/8s5u5tpdtwzuv",
+        "http://n05.radiojar.com/8s5u5tpdtwzuv",
+        "http://n12.radiojar.com/8s5u5tpdtwzuv",
+        "http://stream.radiojar.com/8s5u5tpdtwzuv"
     )
     private var player: MediaPlayer? = null
     private var streamIdx = 0
@@ -57,7 +59,7 @@ object QuranRadioPlayer {
             }
         }
         timeoutRunnable = tr
-        mainHandler.postDelayed(tr, 7000)
+        mainHandler.postDelayed(tr, 10000)
 
         try {
             mp.setAudioAttributes(

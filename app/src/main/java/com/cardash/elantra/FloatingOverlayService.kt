@@ -32,7 +32,7 @@ class FloatingOverlayService : Service() {
         }
 
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
-        val sizeDp = prefs.getInt("flt_size_dp", 34).coerceIn(22, 56)
+        val sizeDp = prefs.getInt("flt_size_dp", 44).coerceIn(28, 112)
         val alphaPct = prefs.getInt("flt_alpha", 88).coerceIn(25, 100)
         val showHome = prefs.getBoolean("flt_show_home", true)
         val showMaps = prefs.getBoolean("flt_show_maps", true)
