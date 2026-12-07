@@ -193,13 +193,16 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun updateWindowModeUI(inSplit: Boolean) {
-        enableFullScreen()
         if (inSplit) {
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+            window.statusBarColor = android.graphics.Color.parseColor("#050811")
+            window.navigationBarColor = android.graphics.Color.parseColor("#050811")
             if (currentPage == 2) {
                 mapContainer.visibility = View.GONE
                 if (webReady) webView.evaluateJavascript("showPage(2)", null)
             }
         } else {
+            enableFullScreen()
             if (currentPage == 2) mapContainer.visibility = View.VISIBLE
         }
         pushStateToWeb()
@@ -591,9 +594,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
                         mapContainer.visibility = View.GONE
                     } else {
                         val acc = AutoConnectAccessibilityService.instance
-                        if (acc != null) {
-                            mapContainer.visibility = View.GONE
-                            acc.triggerSplitScreenAndPickMaps()
+                        val mapsPkg = AppHelper.mapsPackage(this@MainActivity)
+                        if (acc != null && mapsPkg != null) {
+                            val launch = packageManager.getLaunchIntentForPackage(mapsPkg)
+                            if (launch != null) {
+                                mapContainer.visibility = View.GONE
+                                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                acc.startSplitWithMapsOnRight()
+                                startActivity(launch)
+                            }
                         } else {
                             mapContainer.visibility = View.VISIBLE
                             if (acc == null) {
