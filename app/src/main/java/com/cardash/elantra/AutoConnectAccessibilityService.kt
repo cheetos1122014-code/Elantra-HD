@@ -1,8 +1,6 @@
 package com.cardash.elantra
 
 import android.accessibilityservice.AccessibilityService
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -13,9 +11,8 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         var instance: AutoConnectAccessibilityService? = null
     }
 
-    private val handler = Handler(Looper.getMainLooper())
     private var lastClickTime = 0L
-    private var pickElantraUntil = 0L
+    private var pickMapsUntil = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -27,14 +24,13 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    fun startSplitWithMapsOnRight() {
-        pickElantraUntil = 0L
-        handler.postDelayed({
-            pickElantraUntil = SystemClock.uptimeMillis() + 5000L
-            try {
-                performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
-            } catch (_: Exception) {}
-        }, 700L)
+    fun triggerSplitScreenAndPickMaps(): Boolean {
+        pickMapsUntil = SystemClock.uptimeMillis() + 4500L
+        return try {
+            performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -42,15 +38,18 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         val now = SystemClock.uptimeMillis()
         val root = rootInActiveWindow ?: return
 
-        // After Google Maps enters Split-Screen on the RIGHT, auto-tap "Elantra HD" in the LEFT picker
-        if (now < pickElantraUntil && !pkg.contains("cardash") && !pkg.contains("maps")) {
-            val nodes = root.findAccessibilityNodeInfosByText("Elantra HD")
-            if (!nodes.isNullOrEmpty()) {
-                for (n in nodes) {
-                    if (clickNodeOrParent(n)) {
-                        pickElantraUntil = 0L
-                        lastClickTime = now
-                        return
+        // Elantra HD stays on LEFT; auto-tap "Maps" / "خرائط" in the RIGHT picker
+        if (now < pickMapsUntil && !pkg.contains("cardash") && !pkg.contains("maps")) {
+            val mapLabels = listOf("Maps", "Google Maps", "خرائط Google", "خرائط")
+            for (lbl in mapLabels) {
+                val nodes = root.findAccessibilityNodeInfosByText(lbl)
+                if (!nodes.isNullOrEmpty()) {
+                    for (n in nodes) {
+                        if (clickNodeOrParent(n)) {
+                            pickMapsUntil = 0L
+                            lastClickTime = now
+                            return
+                        }
                     }
                 }
             }

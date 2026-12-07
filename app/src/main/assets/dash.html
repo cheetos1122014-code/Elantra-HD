@@ -637,6 +637,46 @@
     #page-music .pl-col-btn { min-height: 22px !important; font-size: 10px !important; padding: 0 8px !important; }
   }
 
+
+  /* ==================== V28 SPLIT-SCREEN DASH & MAP+DASH PROPORTIONS + ZERO BOTTOM CLIP ==================== */
+  @media (max-width: 540px) {
+    #page-dash.active {
+      display: grid !important;
+      grid-template-rows: minmax(0, 1.15fr) minmax(0, 1.15fr) !important;
+      gap: 5px !important;
+      padding: 2px 6px 6px 6px !important;
+    }
+    #page-dash .dash-left {
+      height: 100% !important; min-height: 0 !important;
+      flex-direction: row !important; justify-content: space-around !important; padding: 4px 10px !important;
+    }
+    #page-dash .gauge-wrap { width: 104px !important; height: 104px !important; }
+    #page-dash .speed-num { font-size: 34px !important; }
+    #page-dash .trip-row { flex-direction: column !important; gap: 2px !important; padding: 4px 10px !important; }
+    #page-dash .trip-val { font-size: 20px !important; }
+    #page-dash .dash-right {
+      display: grid !important;
+      grid-template-rows: minmax(0, 1fr) 36px !important;
+      gap: 5px !important;
+      height: 100% !important; min-height: 0 !important;
+    }
+    #page-dash .music-card { padding: 4px 8px !important; min-height: 0 !important; }
+    #page-dash .apps-row { height: 36px !important; }
+
+    #page-split.active {
+      display: grid !important;
+      grid-template-rows: minmax(0, 1.32fr) minmax(0, 1fr) 36px !important;
+      gap: 5px !important;
+      padding: 2px 6px 6px 6px !important;
+    }
+    #page-split .split-top { height: 100% !important; min-height: 0 !important; padding: 4px 10px !important; }
+    #page-split .mini-gauge-wrap { width: 108px !important; height: 108px !important; }
+    #page-split .mini-speed { font-size: 36px !important; }
+    #page-split .split-trip-num { font-size: 24px !important; }
+    #page-split .split-music { height: 100% !important; min-height: 0 !important; padding: 4px 10px !important; }
+    #page-split .split-apps { height: 36px !important; }
+  }
+
 </style>
 </head>
 <body class="theme-sporty night">

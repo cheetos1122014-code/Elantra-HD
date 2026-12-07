@@ -193,21 +193,18 @@ class MainActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun updateWindowModeUI(inSplit: Boolean) {
+        enableFullScreen()
         if (inSplit) {
-            WindowCompat.setDecorFitsSystemWindows(window, true)
-            WindowInsetsControllerCompat(window, window.decorView).hide(WindowInsetsCompat.Type.statusBars())
-            window.statusBarColor = android.graphics.Color.parseColor("#050811")
             if (currentPage == 2) {
                 mapContainer.visibility = View.GONE
                 if (webReady) webView.evaluateJavascript("showPage(2)", null)
             }
         } else {
-            enableFullScreen()
             if (currentPage == 2) mapContainer.visibility = View.VISIBLE
         }
         pushStateToWeb()
         val tbParams = topBarWeb.layoutParams
-        val dp = if (inSplit) 38 else 44
+        val dp = if (inSplit) 36 else 44
         tbParams.height = (dp * resources.displayMetrics.density).toInt()
         topBarWeb.layoutParams = tbParams
     }
@@ -594,15 +591,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
                         mapContainer.visibility = View.GONE
                     } else {
                         val acc = AutoConnectAccessibilityService.instance
-                        val mapsPkg = AppHelper.mapsPackage(this@MainActivity)
-                        if (acc != null && mapsPkg != null) {
-                            val launch = packageManager.getLaunchIntentForPackage(mapsPkg)
-                            if (launch != null) {
-                                mapContainer.visibility = View.GONE
-                                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                acc.startSplitWithMapsOnRight()
-                                startActivity(launch)
-                            }
+                        if (acc != null) {
+                            mapContainer.visibility = View.GONE
+                            acc.triggerSplitScreenAndPickMaps()
                         } else {
                             mapContainer.visibility = View.VISIBLE
                             if (acc == null) {
