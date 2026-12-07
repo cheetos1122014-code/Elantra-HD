@@ -588,13 +588,12 @@ class MainActivity : AppCompatActivity(), LocationListener {
                                     if (launch != null) {
                                         launch.addFlags(
                                             Intent.FLAG_ACTIVITY_NEW_TASK or
-                                            Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or
-                                            Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                                            Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
                                         )
                                         startActivity(launch)
                                     }
                                 } catch (_: Exception) {}
-                            }, 380L)
+                            }, 750L)
                         } else {
                             mapContainer.visibility = View.VISIBLE
                             if (acc == null) {
