@@ -31,12 +31,12 @@
   }
 
   @media (max-width: 520px) {
-    body { padding: 0 8px; }
-    .clock { display: none; }
-    html, body { height: 34px; }
-    .gps { display: none; }
-    .tab { padding: 4px 7px; font-size: 10px; }
-    .pill-btn { padding: 0 7px; font-size: 10px; height: 26px; }
+    html, body { height: 38px; padding: 0 6px; }
+    .left { display: none; }
+    .right { width: 100%; justify-content: space-between; gap: 4px; }
+    .tabs { align-items: center; padding: 2px; gap: 2px; flex-shrink: 1; overflow-x: auto; }
+    .tab { white-space: nowrap; padding: 4px 7px; font-size: 10px; line-height: 1.1; }
+    .pill-btn { white-space: nowrap; padding: 0 6px; font-size: 10px; height: 24px; flex-shrink: 0; }
   }
 
 </style>

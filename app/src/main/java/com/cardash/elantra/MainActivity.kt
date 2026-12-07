@@ -95,6 +95,11 @@ class MainActivity : AppCompatActivity(), LocationListener {
         Configuration.getInstance().userAgentValue = packageName
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_main)
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            window.attributes.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        window.statusBarColor = android.graphics.Color.parseColor("#050811")
+        window.navigationBarColor = android.graphics.Color.parseColor("#050811")
         enableFullScreen()
 
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
@@ -190,7 +195,8 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private fun updateWindowModeUI(inSplit: Boolean) {
         if (inSplit) {
             WindowCompat.setDecorFitsSystemWindows(window, true)
-            WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.statusBars())
+            WindowInsetsControllerCompat(window, window.decorView).hide(WindowInsetsCompat.Type.statusBars())
+            window.statusBarColor = android.graphics.Color.parseColor("#050811")
             if (currentPage == 2) {
                 mapContainer.visibility = View.GONE
                 if (webReady) webView.evaluateJavascript("showPage(2)", null)
@@ -201,7 +207,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
         pushStateToWeb()
         val tbParams = topBarWeb.layoutParams
-        val dp = if (inSplit) 32 else 44
+        val dp = if (inSplit) 38 else 44
         tbParams.height = (dp * resources.displayMetrics.density).toInt()
         topBarWeb.layoutParams = tbParams
     }
