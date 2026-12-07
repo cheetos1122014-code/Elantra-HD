@@ -101,15 +101,6 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
         window.statusBarColor = android.graphics.Color.parseColor("#050811")
         window.navigationBarColor = android.graphics.Color.parseColor("#050811")
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
-            if (isInMultiWindowMode) {
-                val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                v.setPadding(0, sys.top, 0, sys.bottom)
-            } else {
-                v.setPadding(0, 0, 0, 0)
-            }
-            insets
-        }
         enableFullScreen()
 
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
@@ -122,6 +113,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         osmMap = findViewById(R.id.osmMap)
         topBarWeb = findViewById(R.id.topBarWeb)
         webView = findViewById(R.id.webView)
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
+            if (isInMultiWindowMode) {
+                val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                v.setPadding(0, sys.top, 0, sys.bottom)
+            } else {
+                v.setPadding(0, 0, 0, 0)
+            }
+            insets
+        }
 
         osmMap.setMultiTouchControls(true)
         osmMap.controller.setZoom(17.5)
