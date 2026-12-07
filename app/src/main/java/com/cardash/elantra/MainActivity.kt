@@ -578,22 +578,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
                         mapContainer.visibility = View.GONE
                     } else {
                         val acc = AutoConnectAccessibilityService.instance
-                        val mapsPkg = AppHelper.mapsPackage(this@MainActivity)
-                        if (acc != null && mapsPkg != null) {
+                        if (acc != null) {
                             mapContainer.visibility = View.GONE
-                            acc.triggerSplitScreen()
-                            handler.postDelayed({
-                                try {
-                                    val launch = packageManager.getLaunchIntentForPackage(mapsPkg)
-                                    if (launch != null) {
-                                        launch.addFlags(
-                                            Intent.FLAG_ACTIVITY_NEW_TASK or
-                                            Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
-                                        )
-                                        startActivity(launch)
-                                    }
-                                } catch (_: Exception) {}
-                            }, 750L)
+                            acc.triggerSplitScreenAndPickMaps()
                         } else {
                             mapContainer.visibility = View.VISIBLE
                             if (acc == null) {

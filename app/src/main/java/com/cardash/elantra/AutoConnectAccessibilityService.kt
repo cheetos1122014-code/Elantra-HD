@@ -11,6 +11,9 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         var instance: AutoConnectAccessibilityService? = null
     }
 
+    private var lastClickTime = 0L
+    private var pickMapsUntil = 0L
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -21,7 +24,8 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    fun triggerSplitScreen(): Boolean {
+    fun triggerSplitScreenAndPickMaps(): Boolean {
+        pickMapsUntil = SystemClock.uptimeMillis() + 3500L
         return try {
             performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
         } catch (_: Exception) {
@@ -29,17 +33,33 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         }
     }
 
-    private var lastClickTime = 0L
-
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
+        val now = SystemClock.uptimeMillis()
+        val root = rootInActiveWindow ?: return
+
+        // If we just triggered Split-Screen, auto-tap "Maps" / "خرائط" in the launcher/recents picker
+        if (now < pickMapsUntil && !pkg.contains("cardash") && !pkg.contains("maps")) {
+            val mapLabels = listOf("Maps", "Google Maps", "خرائط Google", "خرائط")
+            for (lbl in mapLabels) {
+                val nodes = root.findAccessibilityNodeInfosByText(lbl)
+                if (!nodes.isNullOrEmpty()) {
+                    for (n in nodes) {
+                        if (clickNodeOrParent(n)) {
+                            pickMapsUntil = 0L
+                            lastClickTime = now
+                            return
+                        }
+                    }
+                }
+            }
+        }
+
         if (!pkg.contains("systemui") && !pkg.contains("android") && !pkg.contains("settings") && !pkg.contains("link")) {
             return
         }
-        val now = SystemClock.uptimeMillis()
         if (now - lastClickTime < 1200L) return
 
-        val root = rootInActiveWindow ?: return
         val targets = listOf(
             "Start now", "البدء الآن", "بدء الآن",
             "Transfer files", "File Transfer", "Transferring files", "نقل الملفات"
@@ -60,7 +80,7 @@ class AutoConnectAccessibilityService : AccessibilityService() {
     private fun clickNodeOrParent(node: AccessibilityNodeInfo?): Boolean {
         var cur = node
         var depth = 0
-        while (cur != null && depth < 4) {
+        while (cur != null && depth < 5) {
             if (cur.isClickable) {
                 return cur.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
