@@ -40,6 +40,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -100,6 +101,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
         window.statusBarColor = android.graphics.Color.parseColor("#050811")
         window.navigationBarColor = android.graphics.Color.parseColor("#050811")
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
+            if (isInMultiWindowMode) {
+                val sys = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                v.setPadding(0, sys.top, 0, sys.bottom)
+            } else {
+                v.setPadding(0, 0, 0, 0)
+            }
+            insets
+        }
         enableFullScreen()
 
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
@@ -194,9 +204,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private fun updateWindowModeUI(inSplit: Boolean) {
         if (inSplit) {
-            WindowCompat.setDecorFitsSystemWindows(window, true)
+            WindowCompat.setDecorFitsSystemWindows(window, false)
             window.statusBarColor = android.graphics.Color.parseColor("#050811")
             window.navigationBarColor = android.graphics.Color.parseColor("#050811")
+            ViewCompat.requestApplyInsets(rootContainer)
             if (currentPage == 2) {
                 mapContainer.visibility = View.GONE
                 if (webReady) webView.evaluateJavascript("showPage(2)", null)
@@ -207,7 +218,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         }
         pushStateToWeb()
         val tbParams = topBarWeb.layoutParams
-        val dp = if (inSplit) 36 else 44
+        val dp = if (inSplit) 32 else 44
         tbParams.height = (dp * resources.displayMetrics.density).toInt()
         topBarWeb.layoutParams = tbParams
     }

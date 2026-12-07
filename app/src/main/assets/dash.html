@@ -677,6 +677,54 @@
     #page-split .split-apps { height: 36px !important; }
   }
 
+
+  /* ==================== V30 SPLIT-SCREEN ULTRA-FIT (ZERO BOTTOM CLIPPING IN DASH & MAP+DASH) ==================== */
+  @media (max-width: 540px) {
+    .main { padding: 2px 6px 8px 6px !important; height: 100% !important; overflow: hidden !important; }
+
+    #page-dash.active {
+      display: grid !important;
+      grid-template-rows: 96px minmax(0, 1fr) !important;
+      gap: 4px !important;
+    }
+    #page-dash .dash-left {
+      height: 96px !important; min-height: 0 !important;
+      flex-direction: row !important; justify-content: space-around !important; padding: 2px 10px !important;
+    }
+    #page-dash .gauge-wrap { width: 86px !important; height: 86px !important; }
+    #page-dash .speed-num { font-size: 30px !important; }
+    #page-dash .trip-row { flex-direction: column !important; gap: 1px !important; padding: 3px 8px !important; }
+    #page-dash .trip-val { font-size: 18px !important; }
+    #page-dash .dash-right {
+      display: grid !important;
+      grid-template-rows: minmax(0, 1fr) 34px !important;
+      gap: 4px !important;
+      height: 100% !important; min-height: 0 !important;
+    }
+    #page-dash .music-card { padding: 3px 8px !important; min-height: 0 !important; justify-content: space-evenly !important; }
+    #page-dash .album-art { width: 28px !important; height: 28px !important; }
+    #page-dash .wave-mini { height: 20px !important; }
+    #page-dash .ctrl-btn { width: 32px !important; height: 24px !important; font-size: 12px !important; }
+    #page-dash .ctrl-play { width: 40px !important; height: 26px !important; font-size: 13px !important; }
+    #page-dash .quran-btn { height: 24px !important; font-size: 10px !important; padding: 0 7px !important; }
+    #page-dash .apps-row { height: 34px !important; }
+    #page-dash .app-btn { height: 34px !important; }
+
+    #page-split.active {
+      display: grid !important;
+      grid-template-rows: 104px minmax(0, 1fr) 34px !important;
+      gap: 4px !important;
+    }
+    #page-split .split-top { height: 104px !important; min-height: 0 !important; padding: 2px 10px !important; }
+    #page-split .mini-gauge-wrap { width: 92px !important; height: 92px !important; }
+    #page-split .mini-speed { font-size: 32px !important; }
+    #page-split .split-trip-num { font-size: 21px !important; }
+    #page-split .split-music { height: 100% !important; min-height: 0 !important; padding: 3px 8px !important; justify-content: space-evenly !important; }
+    #page-split .album-art { width: 32px !important; height: 32px !important; }
+    #page-split .split-apps { height: 34px !important; }
+    #page-split .app-btn { height: 34px !important; }
+  }
+
 </style>
 </head>
 <body class="theme-sporty night">
