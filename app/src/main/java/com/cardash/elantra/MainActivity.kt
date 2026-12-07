@@ -100,6 +100,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
         val prefs = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE)
         isNightMode = prefs.getBoolean("night_mode", true)
         currentThemeIndex = prefs.getInt("theme_idx", 1)
+        currentPage = prefs.getInt("last_page", 0)
 
         rootContainer = findViewById(R.id.rootContainer)
         mapContainer = findViewById(R.id.mapContainer)
@@ -150,6 +151,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
             override fun onPageFinished(view: WebView?, url: String?) {
                 webReady = true
                 webView.evaluateJavascript("applyTheme($currentThemeIndex, $isNightMode)", null)
+                webView.evaluateJavascript("showPage($currentPage)", null)
                 val mapsIco = drawableToBase64(AppHelper.getAppIcon(this@MainActivity, AppHelper.mapsPackage(this@MainActivity)))
                 val didiIco = drawableToBase64(AppHelper.getAppIcon(this@MainActivity, AppHelper.didiPackage(this@MainActivity)))
                 val angIco = drawableToBase64(AppHelper.getAppIcon(this@MainActivity, AppHelper.anghamiPackage(this@MainActivity)))
@@ -170,7 +172,9 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onResume() {
         super.onResume()
+        currentPage = getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE).getInt("last_page", currentPage)
         updateWindowModeUI(isInMultiWindowMode)
+        if (webReady) webView.evaluateJavascript("showPage($currentPage)", null)
         osmMap.onResume()
         startLocationUpdates()
         startSpectrum()
@@ -187,11 +191,15 @@ class MainActivity : AppCompatActivity(), LocationListener {
         if (inSplit) {
             WindowCompat.setDecorFitsSystemWindows(window, true)
             WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.statusBars())
-            if (currentPage == 2) mapContainer.visibility = View.GONE
+            if (currentPage == 2) {
+                mapContainer.visibility = View.GONE
+                if (webReady) webView.evaluateJavascript("showPage(2)", null)
+            }
         } else {
             enableFullScreen()
             if (currentPage == 2) mapContainer.visibility = View.VISIBLE
         }
+        pushStateToWeb()
         val tbParams = topBarWeb.layoutParams
         val dp = if (inSplit) 32 else 44
         tbParams.height = (dp * resources.displayMetrics.density).toInt()
@@ -573,14 +581,22 @@ class MainActivity : AppCompatActivity(), LocationListener {
         fun setPage(page: Int) {
             runOnUiThread {
                 currentPage = page
+                getSharedPreferences("cardash_prefs", Context.MODE_PRIVATE).edit()
+                    .putInt("last_page", page).apply()
                 if (page == 2) {
                     if (isInMultiWindowMode) {
                         mapContainer.visibility = View.GONE
                     } else {
                         val acc = AutoConnectAccessibilityService.instance
-                        if (acc != null) {
-                            mapContainer.visibility = View.GONE
-                            acc.triggerSplitScreenAndPickMaps()
+                        val mapsPkg = AppHelper.mapsPackage(this@MainActivity)
+                        if (acc != null && mapsPkg != null) {
+                            val launch = packageManager.getLaunchIntentForPackage(mapsPkg)
+                            if (launch != null) {
+                                mapContainer.visibility = View.GONE
+                                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                acc.startSplitWithMapsOnRight()
+                                startActivity(launch)
+                            }
                         } else {
                             mapContainer.visibility = View.VISIBLE
                             if (acc == null) {
@@ -608,6 +624,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     .putInt("theme_idx", currentThemeIndex).apply()
                 applyThemeColors()
                 if (webReady) webView.evaluateJavascript("applyTheme($currentThemeIndex, $isNightMode)", null)
+                webView.evaluateJavascript("showPage($currentPage)", null)
                 pushStateToWeb()
             }
         }
@@ -620,6 +637,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     .putBoolean("night_mode", isNightMode).apply()
                 applyThemeColors()
                 if (webReady) webView.evaluateJavascript("applyTheme($currentThemeIndex, $isNightMode)", null)
+                webView.evaluateJavascript("showPage($currentPage)", null)
                 pushStateToWeb()
             }
         }
