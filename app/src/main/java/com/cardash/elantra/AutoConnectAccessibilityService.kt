@@ -7,6 +7,28 @@ import android.view.accessibility.AccessibilityNodeInfo
 
 class AutoConnectAccessibilityService : AccessibilityService() {
 
+    companion object {
+        var instance: AutoConnectAccessibilityService? = null
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+    }
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        instance = null
+        return super.onUnbind(intent)
+    }
+
+    fun triggerSplitScreen(): Boolean {
+        return try {
+            performGlobalAction(GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private var lastClickTime = 0L
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {

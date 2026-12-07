@@ -187,8 +187,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
         if (inSplit) {
             WindowCompat.setDecorFitsSystemWindows(window, true)
             WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.statusBars())
+            if (currentPage == 2) mapContainer.visibility = View.GONE
         } else {
             enableFullScreen()
+            if (currentPage == 2) mapContainer.visibility = View.VISIBLE
         }
         val tbParams = topBarWeb.layoutParams
         val dp = if (inSplit) 32 else 44
@@ -571,7 +573,42 @@ class MainActivity : AppCompatActivity(), LocationListener {
         fun setPage(page: Int) {
             runOnUiThread {
                 currentPage = page
-                mapContainer.visibility = if (page == 2) View.VISIBLE else View.GONE
+                if (page == 2) {
+                    if (isInMultiWindowMode) {
+                        mapContainer.visibility = View.GONE
+                    } else {
+                        val acc = AutoConnectAccessibilityService.instance
+                        val mapsPkg = AppHelper.mapsPackage(this@MainActivity)
+                        if (acc != null && mapsPkg != null) {
+                            mapContainer.visibility = View.GONE
+                            acc.triggerSplitScreen()
+                            handler.postDelayed({
+                                try {
+                                    val launch = packageManager.getLaunchIntentForPackage(mapsPkg)
+                                    if (launch != null) {
+                                        launch.addFlags(
+                                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                            Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or
+                                            Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                                        )
+                                        startActivity(launch)
+                                    }
+                                } catch (_: Exception) {}
+                            }, 380L)
+                        } else {
+                            mapContainer.visibility = View.VISIBLE
+                            if (acc == null) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "فعّل Elantra HD Auto-Connect من Accessibility لفتح Google Maps تلقائياً",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    }
+                } else {
+                    mapContainer.visibility = View.GONE
+                }
                 if (webReady) webView.evaluateJavascript("showPage($page)", null)
                 pushStateToWeb()
             }
