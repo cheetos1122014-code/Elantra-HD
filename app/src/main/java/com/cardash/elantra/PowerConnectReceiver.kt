@@ -1,0 +1,64 @@
+package com.cardash.elantra
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+
+class PowerConnectReceiver : BroadcastReceiver() {
+
+    companion object {
+        private var lastTriggerMs = 0L
+    }
+
+    override fun onReceive(context: Context, intent: Intent?) {
+        if (intent?.action != Intent.ACTION_POWER_CONNECTED) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastTriggerMs < 8000L) return
+        lastTriggerMs = now
+
+        val appCtx = context.applicationContext
+
+        // 1. Briefly wake up the screen so ColorOS & Hi-Link respond immediately
+        try {
+            val pm = appCtx.getSystemService(Context.POWER_SERVICE) as PowerManager
+            @Suppress("DEPRECATION")
+            val wl = pm.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
+                    PowerManager.ACQUIRE_CAUSES_WAKEUP or
+                    PowerManager.ON_AFTER_RELEASE,
+                "ElantraHD:PowerWake"
+            )
+            wl.acquire(5000L)
+        } catch (_: Exception) {}
+
+        val handler = Handler(Looper.getMainLooper())
+
+        // 2. After 600ms, wake/open Hi-Link so it re-handshakes with P-Link
+        handler.postDelayed({
+            try {
+                val hiPkg = AppHelper.hiLinkPackage(appCtx)
+                if (hiPkg != null) {
+                    val hiIntent = appCtx.packageManager.getLaunchIntentForPackage(hiPkg)
+                    if (hiIntent != null) {
+                        hiIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+                        appCtx.startActivity(hiIntent)
+                    }
+                }
+            } catch (_: Exception) {}
+        }, 600L)
+
+        // 3. After 3.2s, bring Elantra HD cleanly back to the foreground
+        handler.postDelayed({
+            try {
+                val mainIntent = Intent(appCtx, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                }
+                appCtx.startActivity(mainIntent)
+            } catch (_: Exception) {}
+        }, 3200L)
+    }
+}

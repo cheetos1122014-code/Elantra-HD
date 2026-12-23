@@ -1,6 +1,8 @@
 package com.cardash.elantra
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -16,14 +18,25 @@ class AutoConnectAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var lastClickTime = 0L
     private var pickElantraUntil = 0L
+    private var powerReceiver: PowerConnectReceiver? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        if (powerReceiver == null) {
+            powerReceiver = PowerConnectReceiver()
+            try {
+                registerReceiver(powerReceiver, IntentFilter(Intent.ACTION_POWER_CONNECTED))
+            } catch (_: Exception) {}
+        }
     }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         instance = null
+        try {
+            powerReceiver?.let { unregisterReceiver(it) }
+        } catch (_: Exception) {}
+        powerReceiver = null
         return super.onUnbind(intent)
     }
 

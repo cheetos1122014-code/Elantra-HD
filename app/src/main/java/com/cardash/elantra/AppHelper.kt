@@ -66,6 +66,13 @@ object AppHelper {
         listOf("whatsapp")
     )
 
+
+    fun hiLinkPackage(context: Context): String? = findPackage(
+        context,
+        listOf("com.hilink.app", "com.huawei.hilink", "net.easyconn", "com.carbit.carlink", "com.suding.speedplay"),
+        listOf("hi-link", "hilink", "p-link", "plink", "phonelink", "mirrorlink", "autolink", "easyconn")
+    )
+
     fun anghamiPackage(context: Context): String? = findPackage(
         context,
         listOf("com.anghami"),
