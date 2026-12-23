@@ -22,22 +22,35 @@ class PowerConnectReceiver : BroadcastReceiver() {
 
         val appCtx = context.applicationContext
 
-        // 1. Briefly wake up the screen so ColorOS & Hi-Link respond immediately
+        // 1. Acquire wake lock immediately so screen turns on
         try {
             val pm = appCtx.getSystemService(Context.POWER_SERVICE) as PowerManager
             @Suppress("DEPRECATION")
             val wl = pm.newWakeLock(
-                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
+                PowerManager.FULL_WAKE_LOCK or
                     PowerManager.ACQUIRE_CAUSES_WAKEUP or
                     PowerManager.ON_AFTER_RELEASE,
                 "ElantraHD:PowerWake"
             )
-            wl.acquire(5000L)
+            wl.acquire(7000L)
+        } catch (_: Exception) {}
+
+        // 2. Launch MainActivity right away so showWhenLocked/turnScreenOn/requestDismissKeyguard clears the swipe lock
+        try {
+            val wakeMain = Intent(appCtx, MainActivity::class.java).apply {
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                )
+                putExtra("wake_from_power", true)
+            }
+            appCtx.startActivity(wakeMain)
         } catch (_: Exception) {}
 
         val handler = Handler(Looper.getMainLooper())
 
-        // 2. After 600ms, wake/open Hi-Link so it re-handshakes with P-Link
+        // 3. After 900ms, open Hi-Link to handshake with P-Link
         handler.postDelayed({
             try {
                 val hiPkg = AppHelper.hiLinkPackage(appCtx)
@@ -49,16 +62,21 @@ class PowerConnectReceiver : BroadcastReceiver() {
                     }
                 }
             } catch (_: Exception) {}
-        }, 600L)
+        }, 900L)
 
-        // 3. After 3.2s, bring Elantra HD cleanly back to the foreground
+        // 4. After 3.6s, bring Elantra HD cleanly back to the foreground
         handler.postDelayed({
             try {
                 val mainIntent = Intent(appCtx, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    )
+                    putExtra("wake_from_power", true)
                 }
                 appCtx.startActivity(mainIntent)
             } catch (_: Exception) {}
-        }, 3200L)
+        }, 3600L)
     }
 }
