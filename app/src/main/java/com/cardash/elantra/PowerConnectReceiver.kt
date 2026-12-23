@@ -11,19 +11,42 @@ import android.os.SystemClock
 class PowerConnectReceiver : BroadcastReceiver() {
 
     companion object {
-        private var lastTriggerMs = 0L
+        private val handler = Handler(Looper.getMainLooper())
+        private var hiLinkTask: Runnable? = null
+        private var returnMainTask: Runnable? = null
+        private var lastConnectMs = 0L
+
+        private fun cancelPending() {
+            hiLinkTask?.let { handler.removeCallbacks(it) }
+            returnMainTask?.let { handler.removeCallbacks(it) }
+            hiLinkTask = null
+            returnMainTask = null
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action != Intent.ACTION_POWER_CONNECTED) return
+        val action = intent?.action ?: return
+
+        // When power drops (engine cranking / car turned off), cancel the aborted timer immediately
+        if (action == Intent.ACTION_POWER_DISCONNECTED) {
+            cancelPending()
+            lastConnectMs = 0L
+            return
+        }
+
+        if (action != Intent.ACTION_POWER_CONNECTED) return
+
         val now = SystemClock.uptimeMillis()
-        // Ignore duplicate power spikes during engine cranking
-        if (now - lastTriggerMs < 16000L) return
-        lastTriggerMs = now
+        // Tiny 1.5s debounce only for physical contact bounce
+        if (now - lastConnectMs < 1500L) return
+        lastConnectMs = now
+
+        // Clean slate: cancel any previous sequence before starting the new one
+        cancelPending()
 
         val appCtx = context.applicationContext
 
-        // 1. Keep screen awake while the car stereo boots up (18s)
+        // 1. Keep screen awake while the car stereo boots up (20s)
         try {
             val pm = appCtx.getSystemService(Context.POWER_SERVICE) as PowerManager
             @Suppress("DEPRECATION")
@@ -33,7 +56,7 @@ class PowerConnectReceiver : BroadcastReceiver() {
                     PowerManager.ON_AFTER_RELEASE,
                 "ElantraHD:PowerWake"
             )
-            wl.acquire(18000L)
+            wl.acquire(20000L)
         } catch (_: Exception) {}
 
         // 2. Wake & dismiss swipe lock immediately via MainActivity
@@ -49,10 +72,8 @@ class PowerConnectReceiver : BroadcastReceiver() {
             appCtx.startActivity(wakeMain)
         } catch (_: Exception) {}
 
-        val handler = Handler(Looper.getMainLooper())
-
-        // 3. Wait 8s so the MP5 head unit finishes booting before Hi-Link starts handshaking
-        handler.postDelayed({
+        // 3. Wait 8.5s so the MP5 head unit finishes booting after engine start
+        val hiRunnable = Runnable {
             try {
                 val hiPkg = AppHelper.hiLinkPackage(appCtx)
                 if (hiPkg != null) {
@@ -63,10 +84,12 @@ class PowerConnectReceiver : BroadcastReceiver() {
                     }
                 }
             } catch (_: Exception) {}
-        }, 8000L)
+        }
+        hiLinkTask = hiRunnable
+        handler.postDelayed(hiRunnable, 8500L)
 
-        // 4. Give Hi-Link 6.5s (total 14.5s) to finish video stream / Start now before switching back to Elantra HD
-        handler.postDelayed({
+        // 4. Give Hi-Link 6.5s (total 15s) to finish video stream / Start now before switching back to Elantra HD
+        val mainRunnable = Runnable {
             try {
                 val mainIntent = Intent(appCtx, MainActivity::class.java).apply {
                     addFlags(
@@ -78,6 +101,8 @@ class PowerConnectReceiver : BroadcastReceiver() {
                 }
                 appCtx.startActivity(mainIntent)
             } catch (_: Exception) {}
-        }, 14500L)
+        }
+        returnMainTask = mainRunnable
+        handler.postDelayed(mainRunnable, 15000L)
     }
 }

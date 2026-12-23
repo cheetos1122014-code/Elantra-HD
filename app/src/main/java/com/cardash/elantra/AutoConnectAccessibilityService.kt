@@ -26,7 +26,11 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         if (powerReceiver == null) {
             powerReceiver = PowerConnectReceiver()
             try {
-                registerReceiver(powerReceiver, IntentFilter(Intent.ACTION_POWER_CONNECTED))
+                val pf = IntentFilter().apply {
+                    addAction(Intent.ACTION_POWER_CONNECTED)
+                    addAction(Intent.ACTION_POWER_DISCONNECTED)
+                }
+                registerReceiver(powerReceiver, pf)
             } catch (_: Exception) {}
         }
     }
