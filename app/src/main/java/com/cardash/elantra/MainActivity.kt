@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
     private var carMarker: Marker? = null
     private var followCar = true
     private var firstGpsSkipped = false
+    private var lastGpsTimeMs = 0L
     private var spectrumHelper: AudioSpectrumHelper? = null
     private var topReady = false
     private var webReady = false
@@ -86,6 +87,10 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     private val ticker = object : Runnable {
         override fun run() {
+            if (lastGpsTimeMs > 0L && android.os.SystemClock.elapsedRealtime() - lastGpsTimeMs > 3500L) {
+                currentSpeedKmh = 0
+                gpsLabel = "GPS..."
+            }
             pushStateToWeb()
             handler.postDelayed(this, 1000)
         }
@@ -422,7 +427,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
                     lastLocation = last
                     updateMapMarker(last)
                 }
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 1f, this)
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this)
                 locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 5000L, 10f, this)
             } catch (_: Exception) {}
         }
@@ -447,6 +452,7 @@ class MainActivity : AppCompatActivity(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         if (location.provider == LocationManager.GPS_PROVIDER) {
+            lastGpsTimeMs = android.os.SystemClock.elapsedRealtime()
             val accurate = !location.hasAccuracy() || location.accuracy <= 40f
             gpsLabel = if (accurate) "GPS Connected" else "GPS Weak..."
             if (!firstGpsSkipped) {

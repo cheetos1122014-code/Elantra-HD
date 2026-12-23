@@ -17,12 +17,13 @@ class PowerConnectReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != Intent.ACTION_POWER_CONNECTED) return
         val now = SystemClock.uptimeMillis()
-        if (now - lastTriggerMs < 8000L) return
+        // Ignore duplicate power spikes during engine cranking
+        if (now - lastTriggerMs < 16000L) return
         lastTriggerMs = now
 
         val appCtx = context.applicationContext
 
-        // 1. Acquire wake lock immediately so screen turns on
+        // 1. Keep screen awake while the car stereo boots up (18s)
         try {
             val pm = appCtx.getSystemService(Context.POWER_SERVICE) as PowerManager
             @Suppress("DEPRECATION")
@@ -32,10 +33,10 @@ class PowerConnectReceiver : BroadcastReceiver() {
                     PowerManager.ON_AFTER_RELEASE,
                 "ElantraHD:PowerWake"
             )
-            wl.acquire(7000L)
+            wl.acquire(18000L)
         } catch (_: Exception) {}
 
-        // 2. Launch MainActivity right away so showWhenLocked/turnScreenOn/requestDismissKeyguard clears the swipe lock
+        // 2. Wake & dismiss swipe lock immediately via MainActivity
         try {
             val wakeMain = Intent(appCtx, MainActivity::class.java).apply {
                 addFlags(
@@ -50,7 +51,7 @@ class PowerConnectReceiver : BroadcastReceiver() {
 
         val handler = Handler(Looper.getMainLooper())
 
-        // 3. After 900ms, open Hi-Link to handshake with P-Link
+        // 3. Wait 8s so the MP5 head unit finishes booting before Hi-Link starts handshaking
         handler.postDelayed({
             try {
                 val hiPkg = AppHelper.hiLinkPackage(appCtx)
@@ -62,9 +63,9 @@ class PowerConnectReceiver : BroadcastReceiver() {
                     }
                 }
             } catch (_: Exception) {}
-        }, 900L)
+        }, 8000L)
 
-        // 4. After 3.6s, bring Elantra HD cleanly back to the foreground
+        // 4. Give Hi-Link 6.5s (total 14.5s) to finish video stream / Start now before switching back to Elantra HD
         handler.postDelayed({
             try {
                 val mainIntent = Intent(appCtx, MainActivity::class.java).apply {
@@ -77,6 +78,6 @@ class PowerConnectReceiver : BroadcastReceiver() {
                 }
                 appCtx.startActivity(mainIntent)
             } catch (_: Exception) {}
-        }, 3600L)
+        }, 14500L)
     }
 }
