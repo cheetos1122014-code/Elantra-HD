@@ -56,7 +56,7 @@ class PowerConnectReceiver : BroadcastReceiver() {
                     PowerManager.ON_AFTER_RELEASE,
                 "ElantraHD:PowerWake"
             )
-            wl.acquire(20000L)
+            wl.acquire(35000L)
         } catch (_: Exception) {}
 
         // 2. Wake & dismiss swipe lock immediately via MainActivity
@@ -86,7 +86,7 @@ class PowerConnectReceiver : BroadcastReceiver() {
             } catch (_: Exception) {}
         }
         hiLinkTask = hiRunnable
-        handler.postDelayed(hiRunnable, 8500L)
+        handler.postDelayed(hiRunnable, 16000L)
 
         // 4. Give Hi-Link 6.5s (total 15s) to finish video stream / Start now before switching back to Elantra HD
         val mainRunnable = Runnable {
@@ -103,6 +103,6 @@ class PowerConnectReceiver : BroadcastReceiver() {
             } catch (_: Exception) {}
         }
         returnMainTask = mainRunnable
-        handler.postDelayed(mainRunnable, 15000L)
+        handler.postDelayed(mainRunnable, 24000L)
     }
 }
