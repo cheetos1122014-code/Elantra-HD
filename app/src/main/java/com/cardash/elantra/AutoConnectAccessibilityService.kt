@@ -29,6 +29,7 @@ class AutoConnectAccessibilityService : AccessibilityService() {
                 val pf = IntentFilter().apply {
                     addAction(Intent.ACTION_POWER_CONNECTED)
                     addAction(Intent.ACTION_POWER_DISCONNECTED)
+                    addAction("android.hardware.usb.action.USB_STATE")
                 }
                 registerReceiver(powerReceiver, pf)
             } catch (_: Exception) {}
@@ -78,11 +79,24 @@ class AutoConnectAccessibilityService : AccessibilityService() {
         }
         if (now - lastClickTime < 1200L) return
 
-        val targets = listOf(
-            "Start now", "البدء الآن", "بدء الآن",
+        val startNowLabels = listOf("Start now", "البدء الآن", "بدء الآن")
+        for (label in startNowLabels) {
+            val nodes = root.findAccessibilityNodeInfosByText(label)
+            if (!nodes.isNullOrEmpty()) {
+                for (n in nodes) {
+                    if (clickNodeOrParent(n)) {
+                        lastClickTime = now
+                        PowerConnectReceiver.onHiLinkHandshakeConfirmed(applicationContext)
+                        return
+                    }
+                }
+            }
+        }
+
+        val usbTransferLabels = listOf(
             "Transfer files", "File Transfer", "Transferring files", "نقل الملفات"
         )
-        for (label in targets) {
+        for (label in usbTransferLabels) {
             val nodes = root.findAccessibilityNodeInfosByText(label)
             if (!nodes.isNullOrEmpty()) {
                 for (n in nodes) {

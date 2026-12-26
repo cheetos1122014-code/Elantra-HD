@@ -15,7 +15,20 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("carDebug") {
+            val envStore = System.getenv("KEYSTORE_FILE")
+            storeFile = if (!envStore.isNullOrBlank()) file(envStore) else file("car-debug.keystore")
+            storePassword = System.getenv("STORE_PASSWORD") ?: "elantra_car_dash"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "elantra"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "elantra_car_dash"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("carDebug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
