@@ -1,6 +1,9 @@
 package com.cardash.elantra
 
 import android.accessibilityservice.AccessibilityService
+import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHeadset
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Handler
@@ -13,6 +16,30 @@ class AutoConnectAccessibilityService : AccessibilityService() {
 
     companion object {
         var instance: AutoConnectAccessibilityService? = null
+
+        @Volatile
+        var currentForegroundPackage: String = ""
+
+        private val pubgPackages = setOf(
+            "com.tencent.ig",
+            "com.pubg.krmobile",
+            "com.vng.pubgmobile",
+            "com.rekoo.pubgm",
+            "com.pubg.imobile",
+            "com.tencent.iglite",
+            "com.pubg.newstate"
+        )
+
+        fun isPubgForeground(): Boolean {
+            val livePkg = try {
+                instance?.rootInActiveWindow?.packageName?.toString()
+            } catch (_: Exception) {
+                null
+            }
+            val pkg = (livePkg ?: currentForegroundPackage).lowercase()
+            if (pkg.isBlank()) return false
+            return pkg in pubgPackages || pkg.contains("pubg") || pkg.contains("tencent.ig")
+        }
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -30,6 +57,9 @@ class AutoConnectAccessibilityService : AccessibilityService() {
                     addAction(Intent.ACTION_POWER_CONNECTED)
                     addAction(Intent.ACTION_POWER_DISCONNECTED)
                     addAction("android.hardware.usb.action.USB_STATE")
+                    addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+                    addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+                    addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
                 }
                 registerReceiver(powerReceiver, pf)
             } catch (_: Exception) {}
@@ -57,6 +87,10 @@ class AutoConnectAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pkg = event?.packageName?.toString() ?: return
+        if (!pkg.contains("systemui") && !pkg.contains("inputmethod") && !pkg.contains("keyboard")) {
+            currentForegroundPackage = pkg
+        }
+
         val now = SystemClock.uptimeMillis()
         val root = rootInActiveWindow ?: return
 
